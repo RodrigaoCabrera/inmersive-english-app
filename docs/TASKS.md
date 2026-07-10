@@ -96,15 +96,15 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 5 — Framework de minijuegos + Vocabulary Runner
 
-- [ ] **T5.1** Contrato `Minigame` + `ActivityFactory` (JSON → ejercicio → minijuego)
+- [x] **T5.1** Contrato `Minigame` + `ActivityFactory` (JSON → ejercicio → minijuego)
   - Acceptance: un minijuego recibe ejercicios del `SessionPlanner` y reporta `EvaluationResult` vía EventBus
   - Verify: tests con minijuego fake
   - Files: `src/activities/Minigame.ts`, `src/activities/ActivityFactory.ts`, tests
-- [ ] **T5.2** Vocabulary Runner — escena y mecánica
+- [x] **T5.2** Vocabulary Runner — escena y mecánica
   - Acceptance: auto avanza solo; olas de 3 objetos en escalera; palabra en HUD; colisión correcta → puntos, incorrecta → flash rojo; meta al final
   - Verify: manual + tests de la lógica de olas/colisión (sin render)
   - Files: `src/scenes/minigames/runner/*.ts`, tests
-- [ ] **T5.3** Integración Runner ↔ SRS ↔ persistencia
+- [x] **T5.3** Integración Runner ↔ SRS ↔ persistencia
   - Acceptance: partida de 10 palabras A1 actualiza SM-2 por ítem; sobrevive recarga
   - Verify: test de integración + manual
   - Files: wiring en `src/activities/`, tests

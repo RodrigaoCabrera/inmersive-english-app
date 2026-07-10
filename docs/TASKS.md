@@ -43,11 +43,11 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 2 — Persistencia
 
-- [ ] **T2.1** Interfaces Repository + implementación in-memory
+- [x] **T2.1** Interfaces Repository + implementación in-memory
   - Acceptance: `ProgressRepository`, `SrsRepository`, `SettingsRepository`; in-memory usable en tests del dominio
   - Verify: tests de contrato (mismos tests corren contra cualquier impl)
   - Files: `src/persistence/repositories.ts`, `src/persistence/memory/*.ts`, tests
-- [ ] **T2.2** Implementación IndexedDB con validación Zod y versión de schema
+- [x] **T2.2** Implementación IndexedDB con validación Zod y versión de schema
   - Acceptance: pasa los tests de contrato; datos corruptos → reset limpio con warning
   - Verify: tests con `fake-indexeddb`; demo manual de recarga
   - Files: `src/persistence/indexeddb/*.ts`, `src/persistence/schemas.ts`, tests

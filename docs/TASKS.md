@@ -73,23 +73,23 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 4 — Mundo explorable
 
-- [ ] **T4.1** `SceneManager` + carga/descarga de escenas
+- [x] **T4.1** `SceneManager` + carga/descarga de escenas
   - Acceptance: cambiar de escena libera recursos (dispose de geometrías/materiales)
   - Verify: test unitario con dobles + inspección manual de memoria
   - Files: `src/scenes/SceneManager.ts`, tests
-- [ ] **T4.2** Pipeline de assets GLTF (loader + caché) con fallback a primitivas
+- [x] **T4.2** Pipeline de assets GLTF (loader + caché) con fallback a primitivas
   - Acceptance: assets Kenney/Quaternius cargan y se cachean; asset faltante → primitiva placeholder, sin crash
   - Verify: demo manual + test del caché
   - Files: `src/scenes/assets/*.ts`, `public/assets/…`
-- [ ] **T4.3** `EntityFactory` + grafo de entidades (Composite)
+- [x] **T4.3** `EntityFactory` + grafo de entidades (Composite)
   - Acceptance: NPCs/objetos creados desde descriptores; grupos componibles
   - Verify: tests unitarios
   - Files: `src/entities/*.ts`, tests
-- [ ] **T4.4** Controlador 3ra persona + cámara + colisiones simples
+- [x] **T4.4** Controlador 3ra persona + cámara + colisiones simples
   - Acceptance: caminar por zona gris-box a 60 fps; no atravesar paredes
   - Verify: manual en navegador
   - Files: `src/entities/player/*.ts`
-- [ ] **T4.5** `ZoneBuilder` (Builder) + triggers de interacción
+- [x] **T4.5** `ZoneBuilder` (Builder) + triggers de interacción
   - Acceptance: zona A1 se arma desde descriptor (terreno, NPCs, luces, triggers); acercarse + tecla → evento `activity:requested`
   - Verify: tests del builder + manual
   - Files: `src/scenes/zones/*.ts`, tests

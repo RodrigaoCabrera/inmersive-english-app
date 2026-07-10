@@ -5,38 +5,38 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 0 — Scaffolding
 
-- [ ] **T0.1** Inicializar proyecto Vite + TS strict + ESLint + Vitest
+- [x] **T0.1** Inicializar proyecto Vite + TS strict + ESLint + Vitest
   - Acceptance: `dev/build/test/lint/typecheck` corren verdes; estructura de carpetas de la spec creada; `.gitignore` correcto
   - Verify: correr los 5 scripts
   - Files: `package.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, estructura `src/`
-- [ ] **T0.2** Canvas Three.js con cubo girando (smoke test del pipeline 3D)
+- [x] **T0.2** Canvas Three.js con cubo girando (smoke test del pipeline 3D)
   - Acceptance: `npm run dev` muestra un cubo animado a 60 fps
   - Verify: manual en navegador
   - Files: `index.html`, `src/main.ts`, `src/scenes/BootScene.ts`
 
 ## Fase 1 — Dominio pedagógico (TDD, sin 3D)
 
-- [ ] **T1.1** Modelo `LearningItem` + currículo CEFR como Composite (nivel → unidad → ítem)
+- [x] **T1.1** Modelo `LearningItem` + currículo CEFR como Composite (nivel → unidad → ítem)
   - Acceptance: se puede recorrer el árbol, contar ítems por nivel, buscar por id
   - Verify: tests unitarios
   - Files: `src/learning/items.ts`, `src/learning/curriculum.ts`, tests
-- [ ] **T1.2** `SchedulingStrategy` + implementación SM-2
+- [x] **T1.2** `SchedulingStrategy` + implementación SM-2
   - Acceptance: intervalos/ease/repeticiones coinciden con casos de referencia de Anki (incluye lapses)
   - Verify: tests contra tabla de casos conocidos
   - Files: `src/learning/srs/SchedulingStrategy.ts`, `src/learning/srs/Sm2Strategy.ts`, tests
-- [ ] **T1.3** `SessionPlanner`: vencidos primero, luego contenido nuevo (i+1)
+- [x] **T1.3** `SessionPlanner`: vencidos primero, luego contenido nuevo (i+1)
   - Acceptance: dado un set de estados SRS y una fecha, retorna la cola correcta y limitada
   - Verify: tests unitarios (fechas inyectadas, sin `Date.now()` directo)
   - Files: `src/learning/SessionPlanner.ts`, tests
-- [ ] **T1.4** `EvaluationStrategy` + `ChoiceEvaluation` (selección de objeto correcto)
+- [x] **T1.4** `EvaluationStrategy` + `ChoiceEvaluation` (selección de objeto correcto)
   - Acceptance: interfaz estable; evaluación inmutable con feedback
   - Verify: tests unitarios
   - Files: `src/activities/evaluation/*.ts`, tests
-- [ ] **T1.5** XP, rachas diarias y reglas de desbloqueo de zonas (funciones puras)
+- [x] **T1.5** XP, rachas diarias y reglas de desbloqueo de zonas (funciones puras)
   - Acceptance: racha se corta al saltar un día; A1 completa desbloquea A2; XP según config
   - Verify: tests unitarios
   - Files: `src/learning/progression.ts`, `src/config/balance.ts`, tests
-- [ ] **T1.6** `PhraseMatchEvaluation` para actividades situacionales
+- [x] **T1.6** `PhraseMatchEvaluation` para actividades situacionales
   - Acceptance: normaliza (mayúsculas, puntuación), tolera errores menores (distancia de edición), exige slots clave; retorna la frase esperada más cercana para el "Did you mean…"
   - Verify: tests con ejemplos reales de errores típicos de hispanohablantes
   - Files: `src/activities/evaluation/PhraseMatchEvaluation.ts`, tests

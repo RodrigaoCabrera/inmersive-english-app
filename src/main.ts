@@ -3,6 +3,10 @@ import { ActivityFactory } from './activities/ActivityFactory';
 import { ActivitySession } from './activities/ActivitySession';
 import { buildChoiceExercises } from './activities/exerciseBuilder';
 import type { MinigameSummary } from './activities/Minigame';
+import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
+import { TtsAdapter } from './audio/TtsAdapter';
+import { COFFEE_SHOP_SCENARIO } from './content/coffeeShopScenario';
+import { CoffeeShopScene } from './scenes/minigames/coffeeshop/CoffeeShopScene';
 import { BALANCE } from './config/balance';
 import { EventBus } from './core/EventBus';
 import type { GameEvents } from './core/events';
@@ -24,6 +28,8 @@ import { DEMO_ZONE } from './scenes/zones/demoZone';
 /** Maps world entity ids to the activity they launch. */
 const ACTIVITY_BY_SOURCE: Record<string, { kind: string; id: string }> = {
   'runner-coach': { kind: 'runner', id: 'vocabulary-runner' },
+  'listening-coach': { kind: 'listening', id: 'listening-runner' },
+  barista: { kind: 'situational', id: 'coffee-shop' },
 };
 
 async function bootstrap(): Promise<void> {
@@ -47,8 +53,19 @@ async function bootstrap(): Promise<void> {
   );
   const sceneManager = new SceneManager(renderer);
 
+  const tts = new TtsAdapter();
+  const recognition = new SpeechRecognitionAdapter();
+
   const activityFactory = new ActivityFactory();
   activityFactory.register('runner', (request) => new RunnerScene(request));
+  activityFactory.register(
+    'listening',
+    (request) => new RunnerScene(request, { listening: true, tts }),
+  );
+  activityFactory.register(
+    'situational',
+    (request) => new CoffeeShopScene(request, { tts, recognition }),
+  );
 
   let currentExploration: ExplorationScene | null = null;
 
@@ -62,6 +79,10 @@ async function bootstrap(): Promise<void> {
     );
     await sceneManager.switchTo(exploration);
     currentExploration = exploration;
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>)['__exploration'] =
+        exploration;
+    }
     return exploration;
   }
 
@@ -71,16 +92,20 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    const states = await repositories.srs.loadAll();
-    const plan = new SessionPlanner(DEMO_UNIT).plan(
-      states,
-      Date.now(),
-      BALANCE.session,
-    );
-    const targets = [...plan.review, ...plan.fresh].slice(0, 10);
-    if (targets.length === 0) {
-      hint.textContent = '¡Todo repasado por hoy! Volvé mañana.';
-      return;
+    let exercises: ReturnType<typeof buildChoiceExercises> = [];
+    if (activity.kind !== 'situational') {
+      const states = await repositories.srs.loadAll();
+      const plan = new SessionPlanner(DEMO_UNIT).plan(
+        states,
+        Date.now(),
+        BALANCE.session,
+      );
+      const targets = [...plan.review, ...plan.fresh].slice(0, 10);
+      if (targets.length === 0) {
+        hint.textContent = '¡Todo repasado por hoy! Volvé mañana.';
+        return;
+      }
+      exercises = buildChoiceExercises(targets, DEMO_ITEMS);
     }
 
     const session = new ActivitySession({
@@ -92,9 +117,12 @@ async function bootstrap(): Promise<void> {
     });
     const minigame = activityFactory.create(activity.kind, {
       activityId: activity.id,
-      exercises: buildChoiceExercises(targets, DEMO_ITEMS),
+      exercises,
       session,
       aspectRatio: aspectRatio(),
+      ...(activity.kind === 'situational'
+        ? { scenario: COFFEE_SHOP_SCENARIO }
+        : {}),
     });
     minigame.onFinished((summary: MinigameSummary) => {
       void enterExploration().then(() => {

@@ -91,11 +91,23 @@ export class InputManager {
   }
 
   private readonly onKeyDown = (event: Event): void => {
+    if (isTextEntryTarget(event.target)) {
+      return; // typing in a form field must not trigger game actions
+    }
     const keyboard = event as KeyboardEvent;
     this.handleKeyDown(keyboard.code, keyboard.repeat);
   };
 
   private readonly onKeyUp = (event: Event): void => {
+    if (isTextEntryTarget(event.target)) {
+      return;
+    }
     this.handleKeyUp((event as KeyboardEvent).code);
   };
+}
+
+function isTextEntryTarget(target: EventTarget | null): boolean {
+  // Duck-typed (not instanceof Element) so it works in DOM-less tests.
+  const tag = (target as { tagName?: string } | null)?.tagName?.toLowerCase();
+  return tag === 'input' || tag === 'textarea';
 }

@@ -1,6 +1,7 @@
 import type { ActivitySession } from './ActivitySession';
 import type { ChoiceExercise } from './exercises';
 import type { Minigame } from './Minigame';
+import type { Scenario } from './situational/Scenario';
 
 /** Everything a minigame needs to be constructed. */
 export interface MinigameRequest {
@@ -8,6 +9,8 @@ export interface MinigameRequest {
   readonly exercises: readonly ChoiceExercise[];
   readonly session: ActivitySession;
   readonly aspectRatio: number;
+  /** Present only for situational minigames (role-play scenarios). */
+  readonly scenario?: Scenario;
 }
 
 export type MinigameCreator = (request: MinigameRequest) => Minigame;

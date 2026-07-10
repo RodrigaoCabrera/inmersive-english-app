@@ -77,7 +77,21 @@ export class ExplorationScene implements GameScene {
     return this.interactions?.currentTarget?.id ?? null;
   }
 
+  /** Dev-only introspection for debugging/E2E. */
+  get debugInfo(): { player: [number, number, number]; target: string | null } {
+    return {
+      player: [
+        this.player.position.x,
+        this.player.position.y,
+        this.player.position.z,
+      ],
+      target: this.interactionTarget,
+    };
+  }
+
   dispose(): void {
+    // Drop the stale interact binding so a disposed scene can't emit events.
+    InputManager.getInstance().setCommand('interact', { execute: () => {} });
     this.controller = null;
     this.cameraRig = null;
     this.interactions = null;

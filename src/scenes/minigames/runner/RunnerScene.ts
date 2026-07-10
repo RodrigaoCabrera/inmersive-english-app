@@ -18,10 +18,17 @@ import {
   type RunnerGate,
   type WaveOutcome,
 } from '../../../activities/runner/RunnerLogic';
+import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { InputManager } from '../../../core/input/InputManager';
 import { createTextSprite } from './TextSprite';
 
 const ROAD_HALF_WIDTH = 5;
+
+/** Listening mode: the prompt is spoken (TTS) instead of shown. */
+export interface RunnerSceneOptions {
+  readonly listening?: boolean;
+  readonly tts?: TtsAdapter;
+}
 
 /**
  * 3D presentation of the Vocabulary Runner: the car auto-drives, the
@@ -41,9 +48,13 @@ export class RunnerScene implements Minigame {
   private feedbackUntil = 0;
   private feedbackText = '';
   private score = 0;
+  private lastSpokenItemId: string | null = null;
   private finishedCallback: ((summary: MinigameSummary) => void) | null = null;
 
-  constructor(private readonly request: MinigameRequest) {
+  constructor(
+    private readonly request: MinigameRequest,
+    private readonly options: RunnerSceneOptions = {},
+  ) {
     this.id = `runner:${request.activityId}`;
     this.activityId = request.activityId;
     this.camera = new PerspectiveCamera(65, request.aspectRatio, 0.1, 300);
@@ -95,7 +106,20 @@ export class RunnerScene implements Minigame {
     );
     this.camera.lookAt(this.logic.carX * 0.8, 1, this.logic.carZ - 8);
 
+    this.speakCurrentPrompt();
     this.updateHud();
+  }
+
+  /** In listening mode, pronounce each wave's prompt as it becomes current. */
+  private speakCurrentPrompt(): void {
+    if (!this.options.listening || !this.options.tts?.isSupported) {
+      return;
+    }
+    const exercise = this.logic.currentExercise;
+    if (exercise && exercise.itemId !== this.lastSpokenItemId) {
+      this.lastSpokenItemId = exercise.itemId;
+      this.options.tts.speak(exercise.prompt);
+    }
   }
 
   dispose(): void {
@@ -151,9 +175,13 @@ export class RunnerScene implements Minigame {
       return;
     }
     const prompt = this.logic.currentExercise?.prompt ?? '';
-    this.hud.textContent = prompt
-      ? `${prompt.toUpperCase()} · aciertos: ${this.score}`
-      : '';
+    if (!prompt) {
+      this.hud.textContent = '';
+      return;
+    }
+    this.hud.textContent = this.options.listening
+      ? `🔊 ¿Qué escuchaste? · aciertos: ${this.score}`
+      : `${prompt.toUpperCase()} · aciertos: ${this.score}`;
   }
 }
 

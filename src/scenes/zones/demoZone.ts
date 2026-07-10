@@ -31,6 +31,13 @@ export const DEMO_ZONE: ZoneDescriptor = {
       rotationY: Math.PI,
       interaction: { activityId: 'vocabulary-runner', radius: 2.5 },
     },
+    {
+      id: 'listening-coach',
+      kind: 'npc',
+      position: [14, 0, 6],
+      rotationY: -Math.PI / 2,
+      interaction: { activityId: 'listening-runner', radius: 2.5 },
+    },
     { id: 'crate-1', kind: 'prop', position: [5, 0, 4], solid: true },
     { id: 'crate-2', kind: 'prop', position: [6.2, 0, 4.4], solid: true },
     { id: 'lamp', kind: 'prop', position: [-6, 0, 2], solid: true },

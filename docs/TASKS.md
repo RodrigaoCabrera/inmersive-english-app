@@ -54,19 +54,19 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 3 — Motor del juego
 
-- [ ] **T3.1** `GameEngine` (Singleton) con game loop y delta time
+- [x] **T3.1** `GameEngine` (Singleton) con game loop y delta time
   - Acceptance: update/render desacoplados; loop pausable
   - Verify: tests unitarios (loop simulado)
   - Files: `src/core/GameEngine.ts`, tests
-- [ ] **T3.2** `EventBus` tipado (Observer)
+- [x] **T3.2** `EventBus` tipado (Observer)
   - Acceptance: subscribe/unsubscribe/emit type-safe; sin leaks de listeners
   - Verify: tests unitarios
   - Files: `src/core/EventBus.ts`, `src/core/events.ts`, tests
-- [ ] **T3.3** Máquina de estados: `Menu`, `Exploring`, `InActivity`, `Paused`
+- [x] **T3.3** Máquina de estados: `Menu`, `Exploring`, `InActivity`, `Paused`
   - Acceptance: transiciones válidas definidas; inválidas rechazadas; hooks enter/exit
   - Verify: tests unitarios
   - Files: `src/core/states/*.ts`, tests
-- [ ] **T3.4** `InputManager` (Singleton) + Command para acciones del jugador
+- [x] **T3.4** `InputManager` (Singleton) + Command para acciones del jugador
   - Acceptance: teclas mapeadas a comandos; remapeable; testeable sin DOM real
   - Verify: tests unitarios con eventos sintéticos
   - Files: `src/core/input/*.ts`, tests

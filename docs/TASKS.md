@@ -111,15 +111,15 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 6 — Audio, voz y Coffee Shop
 
-- [ ] **T6.1** `TtsAdapter` + `SpeechRecognitionAdapter` (Adapter) con detección de soporte
+- [x] **T6.1** `TtsAdapter` + `SpeechRecognitionAdapter` (Adapter) con detección de soporte
   - Acceptance: TTS habla en inglés; sin `SpeechRecognition` → capability flag apagado, sin crash
   - Verify: tests con dobles + manual en Chrome y Firefox
   - Files: `src/audio/*.ts`, tests
-- [ ] **T6.2** Minijuego de listening (TTS dice, jugador actúa/elige)
+- [x] **T6.2** Minijuego de listening (TTS dice, jugador actúa/elige)
   - Acceptance: jugable end-to-end con ítems A1; actualiza SRS
   - Verify: manual + tests de lógica
   - Files: `src/scenes/minigames/listening/*.ts`, tests
-- [ ] **T6.3** Plantilla `SituationalActivity` + escenario Coffee Shop
+- [x] **T6.3** Plantilla `SituationalActivity` + escenario Coffee Shop
   - Acceptance: flujo tutorial → producción (texto o voz) → feedback "Did you mean…" con frase más cercana → reintento → éxito; en Firefox degrada a solo-escrito con aviso
   - Verify: manual + tests del flujo (state machine del escenario)
   - Files: `src/activities/situational/*.ts`, `src/scenes/minigames/coffeeshop/*.ts`, tests

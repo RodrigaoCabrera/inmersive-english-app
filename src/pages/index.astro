@@ -11,6 +11,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <div id="hint"></div>
     <script>
       import '../main';
     </script>
@@ -31,5 +32,16 @@
   }
   #app :global(canvas) {
     display: block;
+  }
+  #hint {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 1.1rem;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
+    pointer-events: none;
   }
 </style>

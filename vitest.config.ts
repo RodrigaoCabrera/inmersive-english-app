@@ -8,7 +8,13 @@ export default getViteConfig({
       provider: 'v8',
       include: ['src/**'],
       // Rendering/bootstrap code is verified manually or via E2E, not unit tests.
-      exclude: ['src/main.ts', 'src/scenes/**', 'src/pages/**', 'src/content/**'],
+      exclude: [
+        'src/main.ts',
+        'src/scenes/**',
+        'src/pages/**',
+        'src/content/**',
+        'src/core/RafScheduler.ts', // requestAnimationFrame glue, browser-only
+      ],
     },
   },
 });

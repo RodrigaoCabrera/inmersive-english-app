@@ -137,11 +137,11 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 8 — Contenido
 
-- [ ] **T8.1** Schema Zod del contenido + validación al cargar y en test
+- [x] **T8.1** Schema Zod del contenido + validación al cargar y en test
   - Acceptance: JSON inválido falla el test de contenido con mensaje claro
   - Verify: test que valida todos los archivos de `src/content/`
   - Files: `src/content/schema.ts`, tests
-- [ ] **T8.2** Contenido A1 (~100 ítems en unidades temáticas) + Coffee Shop script + esqueleto A2
+- [x] **T8.2** Contenido A1 (~100 ítems en unidades temáticas) + Coffee Shop script + esqueleto A2
   - Acceptance: zona A1 completable de punta a punta; A1 completa desbloquea A2
   - Verify: playthrough manual + test de validación
   - Files: `src/content/a1.json`, `src/content/a2.json`, `src/content/scenarios/coffee-shop.json`

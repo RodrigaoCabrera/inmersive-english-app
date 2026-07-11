@@ -148,10 +148,10 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 9 — Pulido y verificación
 
-- [ ] **T9.1** Performance: 60 fps en hardware medio, presupuesto de assets <10 MB para A1
+- [x] **T9.1** Performance: 60 fps en hardware medio, presupuesto de assets <10 MB para A1
   - Verify: profiling en DevTools; lazy-load por zona
-- [ ] **T9.2** E2E Playwright: entrar → runner → progreso persistido tras recarga
+- [x] **T9.2** E2E Playwright: entrar → runner → progreso persistido tras recarga
   - Verify: `npx playwright test` verde
   - Files: `e2e/*.spec.ts`
-- [ ] **T9.3** Verificación final contra los 7 Success Criteria de la spec
+- [x] **T9.3** Verificación final contra los 7 Success Criteria de la spec
   - Verify: checklist con evidencia por criterio

@@ -15,6 +15,7 @@ export interface CommandRegistry {
  */
 export class InteractionSystem implements Updatable {
   private target: Entity | null = null;
+  private disposed = false;
 
   constructor(
     private readonly player: Object3D,
@@ -47,8 +48,19 @@ export class InteractionSystem implements Updatable {
     this.target = nearest;
   }
 
+  /**
+   * Marks the system inert. The interact command stays registered but does
+   * nothing; a newly loaded scene overwrites it with its own system.
+   * (Never reset the global binding here: scene switches load the next
+   * scene before disposing the previous one.)
+   */
+  dispose(): void {
+    this.disposed = true;
+    this.target = null;
+  }
+
   private tryInteract(): void {
-    if (this.target) {
+    if (this.target && !this.disposed) {
       this.bus.emit('activity:requested', { sourceId: this.target.id });
     }
   }

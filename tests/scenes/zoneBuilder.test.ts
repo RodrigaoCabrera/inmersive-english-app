@@ -85,6 +85,19 @@ describe('InteractionSystem', () => {
     expect(system.currentTarget).toBeNull();
   });
 
+  it('stays silent after dispose (zone travel regression)', async () => {
+    const { system, player, bus, interact } = await setup();
+    const listener = vi.fn();
+    bus.on('activity:requested', listener);
+
+    player.position.set(3, 0, -4);
+    system.update();
+    system.dispose();
+    interact();
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('emits activity:requested on interact only when a target exists', async () => {
     const { system, player, bus, interact } = await setup();
     const listener = vi.fn();

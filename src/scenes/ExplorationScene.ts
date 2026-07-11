@@ -90,8 +90,9 @@ export class ExplorationScene implements GameScene {
   }
 
   dispose(): void {
-    // Drop the stale interact binding so a disposed scene can't emit events.
-    InputManager.getInstance().setCommand('interact', { execute: () => {} });
+    // Disable (don't rebind): the next scene may have registered its own
+    // interact command already.
+    this.interactions?.dispose();
     this.controller = null;
     this.cameraRig = null;
     this.interactions = null;

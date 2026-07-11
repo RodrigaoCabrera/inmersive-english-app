@@ -16,7 +16,7 @@ import { Entity, type EntityDescriptor, type EntityKind } from './Entity';
  * gets a recognizable primitive, so zones are playable before art exists.
  */
 export class EntityFactory {
-  constructor(private readonly assets: AssetLoader) {}
+  constructor(readonly assets: AssetLoader) {}
 
   async create(descriptor: EntityDescriptor): Promise<Entity> {
     const object3d = descriptor.assetUrl
@@ -28,6 +28,10 @@ export class EntityFactory {
     if (descriptor.rotationY !== undefined) {
       object3d.rotation.y = descriptor.rotationY;
     }
+    if (descriptor.scale !== undefined) {
+      object3d.scale.setScalar(descriptor.scale);
+    }
+    enableShadows(object3d);
 
     return new Entity(
       descriptor.id,
@@ -35,8 +39,16 @@ export class EntityFactory {
       object3d,
       descriptor.interaction ?? null,
       descriptor.solid ?? false,
+      descriptor.idleClip ?? 'idle',
     );
   }
+}
+
+function enableShadows(object3d: Object3D): void {
+  object3d.traverse((child) => {
+    child.castShadow = true;
+    child.receiveShadow = true;
+  });
 }
 
 /** Gray-box stand-ins: capsule+head for NPCs, box for props, empty for triggers. */

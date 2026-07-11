@@ -4,6 +4,7 @@ import {
   MeshStandardMaterial,
   type Object3D,
 } from 'three';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
 /** Abstraction over the actual model format/loader (GLTF in production). */
 export interface ModelSource {
@@ -30,7 +31,10 @@ export class AssetLoader {
       this.cache.set(url, pending);
     }
     const template = await pending;
-    return template.clone(true);
+    // SkeletonUtils keeps skinned meshes (rigged characters) intact.
+    const copy = cloneSkeleton(template);
+    copy.animations = template.animations;
+    return copy;
   }
 }
 

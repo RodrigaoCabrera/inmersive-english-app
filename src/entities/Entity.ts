@@ -18,6 +18,10 @@ export interface EntityDescriptor {
   readonly rotationY?: number;
   /** GLTF/GLB to load; omitted → primitive placeholder for the kind. */
   readonly assetUrl?: string;
+  /** Uniform scale applied to the model (asset packs vary in units). */
+  readonly scale?: number;
+  /** Animation clip looped while the entity is idle (default "idle"). */
+  readonly idleClip?: string;
   readonly interaction?: InteractionSpec;
   /** Solid entities block player movement. */
   readonly solid?: boolean;
@@ -34,6 +38,7 @@ export class Entity {
     readonly object3d: Object3D,
     readonly interaction: InteractionSpec | null,
     readonly solid: boolean,
+    readonly idleClip: string = 'idle',
   ) {}
 
   collectEntities(): readonly Entity[] {

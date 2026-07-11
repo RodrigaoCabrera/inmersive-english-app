@@ -8,6 +8,8 @@ export class GltfModelSource implements ModelSource {
 
   async loadModel(url: string): Promise<Object3D> {
     const gltf = await this.loader.loadAsync(url);
+    // Keep the clips with the object so clones can be animated.
+    gltf.scene.animations = gltf.animations;
     return gltf.scene;
   }
 }

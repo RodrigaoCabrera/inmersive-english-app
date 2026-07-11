@@ -15,6 +15,7 @@ export interface MovementInput {
  */
 export class PlayerController implements Updatable {
   private readonly candidate = new Vector3();
+  private moving = false;
 
   constructor(
     private readonly player: Object3D,
@@ -31,7 +32,8 @@ export class PlayerController implements Updatable {
       (this.input.isActive('moveBackward') ? 1 : 0) -
       (this.input.isActive('moveForward') ? 1 : 0);
 
-    if (directionX === 0 && directionZ === 0) {
+    this.moving = directionX !== 0 || directionZ !== 0;
+    if (!this.moving) {
       return;
     }
 
@@ -55,7 +57,13 @@ export class PlayerController implements Updatable {
       }
     }
 
-    this.player.rotation.y = Math.atan2(directionX, directionZ) + Math.PI;
+    // Character models face +Z at rest, so no extra offset is needed.
+    this.player.rotation.y = Math.atan2(directionX, directionZ);
+  }
+
+  /** True while the player has movement input (drives walk animation). */
+  get isMoving(): boolean {
+    return this.moving;
   }
 
   private collides(candidate: Vector3): boolean {

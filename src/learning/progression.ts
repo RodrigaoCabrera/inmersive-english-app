@@ -55,6 +55,15 @@ export function completeLevel(
   return { ...progress, completedLevels: [...progress.completedLevels, level] };
 }
 
+/** A level is complete when every one of its items has been studied at
+ * least once (has SRS state). */
+export function isLevelComplete(
+  items: readonly { readonly id: string }[],
+  states: ReadonlyMap<string, unknown>,
+): boolean {
+  return items.length > 0 && items.every((item) => states.has(item.id));
+}
+
 /** A1 is always open; any other level requires the previous one completed. */
 export function isLevelUnlocked(
   level: CefrLevel,

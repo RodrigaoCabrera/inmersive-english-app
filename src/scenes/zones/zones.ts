@@ -1,10 +1,11 @@
 import type { ZoneDescriptor } from './ZoneBuilder';
 
 /**
- * Gray-box A1 zone used until real content (Phase 8) drives zone layout.
- * Two interactable NPCs and a few solid props to test walking/collision.
+ * Zone layouts, one per CEFR level in the MVP. Gray-box until real
+ * Kenney/Quaternius assets are curated per theme.
  */
-export const DEMO_ZONE: ZoneDescriptor = {
+
+export const A1_ZONE: ZoneDescriptor = {
   id: 'a1-town',
   groundSize: [60, 60],
   spawn: [0, 0, 8],
@@ -38,8 +39,49 @@ export const DEMO_ZONE: ZoneDescriptor = {
       rotationY: -Math.PI / 2,
       interaction: { activityId: 'listening-runner', radius: 2.5 },
     },
+    {
+      id: 'portal-a2',
+      kind: 'prop',
+      position: [6, 0, 14],
+      interaction: { activityId: 'travel', radius: 2.5 },
+    },
     { id: 'crate-1', kind: 'prop', position: [5, 0, 4], solid: true },
     { id: 'crate-2', kind: 'prop', position: [6.2, 0, 4.4], solid: true },
     { id: 'lamp', kind: 'prop', position: [-6, 0, 2], solid: true },
+  ],
+};
+
+export const A2_ZONE: ZoneDescriptor = {
+  id: 'a2-harbor',
+  groundSize: [40, 40],
+  spawn: [0, 0, 6],
+  walls: [
+    { center: [0, 1.5, -20], size: [40, 3, 1] },
+    { center: [0, 1.5, 20], size: [40, 3, 1] },
+    { center: [-20, 1.5, 0], size: [1, 3, 40] },
+    { center: [20, 1.5, 0], size: [1, 3, 40] },
+  ],
+  entities: [
+    {
+      id: 'runner-coach',
+      kind: 'npc',
+      position: [6, 0, -4],
+      rotationY: Math.PI,
+      interaction: { activityId: 'vocabulary-runner', radius: 2.5 },
+    },
+    {
+      id: 'listening-coach',
+      kind: 'npc',
+      position: [-6, 0, -4],
+      rotationY: Math.PI,
+      interaction: { activityId: 'listening-runner', radius: 2.5 },
+    },
+    {
+      id: 'portal-a1',
+      kind: 'prop',
+      position: [0, 0, 12],
+      interaction: { activityId: 'travel', radius: 2.5 },
+    },
+    { id: 'crate-a2', kind: 'prop', position: [3, 0, 3], solid: true },
   ],
 };

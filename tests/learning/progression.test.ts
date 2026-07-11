@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { xpForGrade } from '../../src/config/balance';
+import * as progressionModule from '../../src/learning/progression';
 import {
   addXp,
   completeLevel,
@@ -54,6 +55,28 @@ describe('XP', () => {
     expect(progress.xp).toBe(10);
     expect(INITIAL_PROGRESS.xp).toBe(0);
     expect(addXp(progress, -5).xp).toBe(10);
+  });
+});
+
+describe('isLevelComplete', () => {
+  const items = [{ id: 'a' }, { id: 'b' }];
+
+  it('is complete only when every item has been studied', () => {
+    const { isLevelComplete } = progressionModule;
+    expect(isLevelComplete(items, new Map([['a', {}]]))).toBe(false);
+    expect(
+      isLevelComplete(
+        items,
+        new Map([
+          ['a', {}],
+          ['b', {}],
+        ]),
+      ),
+    ).toBe(true);
+  });
+
+  it('an empty level is never complete', () => {
+    expect(progressionModule.isLevelComplete([], new Map())).toBe(false);
   });
 });
 

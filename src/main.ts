@@ -6,15 +6,20 @@ import type { MinigameSummary } from './activities/Minigame';
 import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
 import { TtsAdapter } from './audio/TtsAdapter';
 import { BALANCE } from './config/balance';
+import { loadContent } from './content/loader';
 import { EventBus } from './core/EventBus';
 import type { GameEvents } from './core/events';
 import { GameEngine } from './core/GameEngine';
 import { InputManager } from './core/input/InputManager';
 import { RafScheduler } from './core/RafScheduler';
 import { GameStateMachine } from './core/states/GameStateMachine';
-import { COFFEE_SHOP_SCENARIO } from './content/coffeeShopScenario';
-import { DEMO_ITEMS, DEMO_UNIT } from './content/demoItems';
 import { EntityFactory } from './entities/EntityFactory';
+import { nextLevel, type CefrLevel } from './learning/items';
+import {
+  completeLevel,
+  isLevelComplete,
+  isLevelUnlocked,
+} from './learning/progression';
 import { SessionPlanner } from './learning/SessionPlanner';
 import { Sm2Strategy } from './learning/srs/Sm2Strategy';
 import { createIndexedDbRepositories } from './persistence/indexeddb/IndexedDbRepositories';
@@ -24,7 +29,8 @@ import { ExplorationScene } from './scenes/ExplorationScene';
 import { CoffeeShopScene } from './scenes/minigames/coffeeshop/CoffeeShopScene';
 import { RunnerScene } from './scenes/minigames/runner/RunnerScene';
 import { SceneManager } from './scenes/SceneManager';
-import { DEMO_ZONE } from './scenes/zones/demoZone';
+import type { ZoneDescriptor } from './scenes/zones/ZoneBuilder';
+import { A1_ZONE, A2_ZONE } from './scenes/zones/zones';
 import { i18n } from './ui/i18n/I18n';
 import { Hud } from './ui/overlays/Hud';
 import { MainMenu } from './ui/overlays/MainMenu';
@@ -36,6 +42,17 @@ const ACTIVITY_BY_SOURCE: Record<string, { kind: string; id: string }> = {
   'runner-coach': { kind: 'runner', id: 'vocabulary-runner' },
   'listening-coach': { kind: 'listening', id: 'listening-runner' },
   barista: { kind: 'situational', id: 'coffee-shop' },
+};
+
+const ZONE_BY_LEVEL: Partial<Record<CefrLevel, ZoneDescriptor>> = {
+  A1: A1_ZONE,
+  A2: A2_ZONE,
+};
+
+/** Portal entity id → level it travels to. */
+const PORTAL_DESTINATIONS: Record<string, CefrLevel> = {
+  'portal-a2': 'A2',
+  'portal-a1': 'A1',
 };
 
 async function bootstrap(): Promise<void> {
@@ -52,6 +69,7 @@ async function bootstrap(): Promise<void> {
   const aspectRatio = (): number =>
     container.clientWidth / container.clientHeight;
 
+  const content = loadContent();
   const repositories = await createIndexedDbRepositories();
   const settings = await repositories.settings.load();
   i18n.setLanguage(settings.language === 'en' ? 'en' : 'es');
@@ -81,21 +99,48 @@ async function bootstrap(): Promise<void> {
   const resultsPanel = new ResultsPanel();
   const hud = new Hud();
 
+  // Transient hint messages survive the per-frame proximity hint updates.
+  let hintLockUntil = 0;
+  function showHintMessage(text: string): void {
+    if (hint) {
+      hint.textContent = text;
+      hintLockUntil = performance.now() + 3000;
+    }
+  }
+
+  let currentLevel: CefrLevel = 'A1';
+
+  function levelItems(level: CefrLevel): readonly { readonly id: string }[] {
+    return content.itemsByLevel.get(level) ?? [];
+  }
+
   async function refreshHud(): Promise<void> {
     const [progress, states] = await Promise.all([
       repositories.progress.load(),
       repositories.srs.loadAll(),
     ]);
-    const zoneDone = DEMO_UNIT.collectItems().filter((item) =>
-      states.has(item.id),
-    ).length;
+    const items = levelItems(currentLevel);
+    const zoneDone = items.filter((item) => states.has(item.id)).length;
     hud.update({
       xp: progress.xp,
       streakDays: progress.streak.current,
-      zoneName: 'A1',
+      zoneName: currentLevel,
       zoneDone,
-      zoneTotal: DEMO_UNIT.itemCount(),
+      zoneTotal: items.length,
     });
+
+    // Level completion: every item studied at least once unlocks the next.
+    if (
+      isLevelComplete(items, states) &&
+      !progress.completedLevels.includes(currentLevel)
+    ) {
+      await repositories.progress.save(completeLevel(progress, currentLevel));
+      const unlocked = nextLevel(currentLevel);
+      if (unlocked) {
+        bus.emit('zone:unlocked', { level: unlocked });
+        showHintMessage(i18n.t('zone.unlocked', { zone: unlocked }));
+      }
+    }
   }
 
   // --- engine and scenes --------------------------------------------------
@@ -103,10 +148,15 @@ async function bootstrap(): Promise<void> {
 
   let currentExploration: ExplorationScene | null = null;
 
-  async function enterExploration(): Promise<ExplorationScene> {
+  async function enterExploration(level: CefrLevel): Promise<void> {
+    const zone = ZONE_BY_LEVEL[level];
+    if (!zone) {
+      return;
+    }
+    currentLevel = level;
     const exploration = new ExplorationScene(
-      'exploration',
-      DEMO_ZONE,
+      `exploration-${level}`,
+      zone,
       entityFactory,
       bus,
       aspectRatio(),
@@ -117,7 +167,7 @@ async function bootstrap(): Promise<void> {
       (window as unknown as Record<string, unknown>)['__exploration'] =
         exploration;
     }
-    return exploration;
+    await refreshHud();
   }
 
   // --- game state machine --------------------------------------------------
@@ -163,8 +213,26 @@ async function bootstrap(): Promise<void> {
     },
   });
 
+  // --- portals ---------------------------------------------------------------
+  async function travelTo(destination: CefrLevel): Promise<void> {
+    const progress = await repositories.progress.load();
+    if (!isLevelUnlocked(destination, progress.completedLevels)) {
+      showHintMessage(
+        i18n.t('zone.locked', { required: currentLevel, zone: destination }),
+      );
+      return;
+    }
+    await enterExploration(destination);
+  }
+
   // --- activities -----------------------------------------------------------
   async function launchActivity(sourceId: string): Promise<void> {
+    const destination = PORTAL_DESTINATIONS[sourceId];
+    if (destination) {
+      await travelTo(destination);
+      return;
+    }
+
     const activity = ACTIVITY_BY_SOURCE[sourceId];
     if (!activity || !hint || !machine.canTransitionTo('inActivity')) {
       return;
@@ -172,18 +240,28 @@ async function bootstrap(): Promise<void> {
 
     let exercises: ReturnType<typeof buildChoiceExercises> = [];
     if (activity.kind !== 'situational') {
+      const unit = content.levelGroups.get(currentLevel);
+      const pool = content.itemsByLevel.get(currentLevel);
+      if (!unit || !pool) {
+        return;
+      }
       const states = await repositories.srs.loadAll();
-      const plan = new SessionPlanner(DEMO_UNIT).plan(
+      const plan = new SessionPlanner(unit).plan(
         states,
         Date.now(),
         BALANCE.session,
       );
       const targets = [...plan.review, ...plan.fresh].slice(0, 10);
       if (targets.length === 0) {
-        hint.textContent = i18n.t('hint.allReviewed');
+        showHintMessage(i18n.t('hint.allReviewed'));
         return;
       }
-      exercises = buildChoiceExercises(targets, DEMO_ITEMS);
+      exercises = buildChoiceExercises(targets, pool);
+    }
+
+    const scenario = content.scenarios.get(activity.id);
+    if (activity.kind === 'situational' && !scenario) {
+      return;
     }
 
     const session = new ActivitySession({
@@ -198,12 +276,10 @@ async function bootstrap(): Promise<void> {
       exercises,
       session,
       aspectRatio: aspectRatio(),
-      ...(activity.kind === 'situational'
-        ? { scenario: COFFEE_SHOP_SCENARIO }
-        : {}),
+      ...(activity.kind === 'situational' && scenario ? { scenario } : {}),
     });
     minigame.onFinished((summary: MinigameSummary) => {
-      void enterExploration().then(() => {
+      void enterExploration(currentLevel).then(() => {
         machine.transitionTo('exploring');
         resultsPanel.show(summary, () => void refreshHud());
       });
@@ -225,7 +301,7 @@ async function bootstrap(): Promise<void> {
   bus.on('activity:completed', () => void refreshHud());
 
   // --- boot ------------------------------------------------------------------
-  await enterExploration();
+  await enterExploration('A1');
   InputManager.getInstance().attach(window);
   hud.mount();
   await refreshHud();
@@ -235,7 +311,11 @@ async function bootstrap(): Promise<void> {
   engine.addRenderable(sceneManager);
   engine.addUpdatable({
     update: () => {
-      if (!currentExploration || machine.current !== 'exploring') {
+      if (
+        !currentExploration ||
+        machine.current !== 'exploring' ||
+        performance.now() < hintLockUntil
+      ) {
         return;
       }
       const target = currentExploration.interactionTarget;

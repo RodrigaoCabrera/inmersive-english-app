@@ -1,0 +1,77 @@
+/**
+ * UI strings. `es` is the source of truth for the key set; every other
+ * language must cover exactly the same keys (enforced by tests).
+ * Learning content (items, scenarios) is NOT here — content is always
+ * English-first and lives in src/content/.
+ */
+export const es = {
+  'menu.title': 'Immersive English',
+  'menu.tagline': 'Aprendé inglés explorando un mundo 3D',
+  'menu.start': 'Jugar',
+  'menu.language': 'Idioma: {lang}',
+  'pause.title': 'Pausa',
+  'pause.resume': 'Reanudar',
+  'hud.xp': '⭐ {xp} XP',
+  'hud.streak': '🔥 Racha: {days}',
+  'hud.zone': '📍 Zona {zone}: {done}/{total}',
+  'hint.interact': 'Presioná E para interactuar ({target})',
+  'hint.allReviewed': '¡Todo repasado por hoy! Volvé mañana.',
+  'results.title': 'Resultados',
+  'results.score': 'Aciertos: {correct}/{total}',
+  'results.xp': '+{xp} XP',
+  'results.continue': 'Continuar',
+  'runner.prompt': '{prompt} · aciertos: {score}',
+  'runner.listening': '🔊 ¿Qué escuchaste? · aciertos: {score}',
+  'runner.finish': '¡Meta! {correct}/{total} · +{xp} XP',
+  'coffee.tutorialTitle': '☕ {npc} te enseña a pedir',
+  'coffee.counterTitle': '☕ En la barra — {npc} espera tu pedido',
+  'coffee.listen': '🔊 Escuchar',
+  'coffee.continue': 'Continuar →',
+  'coffee.placeholder': 'Escribí tu pedido en inglés…',
+  'coffee.send': 'Enviar',
+  'coffee.speak': '🎤 Decirlo',
+  'coffee.listening': '🎤 Escuchando…',
+  'coffee.notHeard': 'No te escuché, probá de nuevo.',
+  'coffee.noVoice':
+    'ℹ️ Tu navegador no soporta reconocimiento de voz; escribí tu pedido.',
+  'coffee.wellDone': '¡Bien pedido! ✅',
+} as const;
+
+export type TranslationKey = keyof typeof es;
+
+export const en: Record<TranslationKey, string> = {
+  'menu.title': 'Immersive English',
+  'menu.tagline': 'Learn English exploring a 3D world',
+  'menu.start': 'Play',
+  'menu.language': 'Language: {lang}',
+  'pause.title': 'Paused',
+  'pause.resume': 'Resume',
+  'hud.xp': '⭐ {xp} XP',
+  'hud.streak': '🔥 Streak: {days}',
+  'hud.zone': '📍 Zone {zone}: {done}/{total}',
+  'hint.interact': 'Press E to interact ({target})',
+  'hint.allReviewed': 'All reviewed for today! Come back tomorrow.',
+  'results.title': 'Results',
+  'results.score': 'Correct: {correct}/{total}',
+  'results.xp': '+{xp} XP',
+  'results.continue': 'Continue',
+  'runner.prompt': '{prompt} · correct: {score}',
+  'runner.listening': '🔊 What did you hear? · correct: {score}',
+  'runner.finish': 'Finish! {correct}/{total} · +{xp} XP',
+  'coffee.tutorialTitle': '☕ {npc} teaches you how to order',
+  'coffee.counterTitle': '☕ At the counter — {npc} awaits your order',
+  'coffee.listen': '🔊 Listen',
+  'coffee.continue': 'Continue →',
+  'coffee.placeholder': 'Type your order in English…',
+  'coffee.send': 'Send',
+  'coffee.speak': '🎤 Say it',
+  'coffee.listening': '🎤 Listening…',
+  'coffee.notHeard': "I didn't hear you, try again.",
+  'coffee.noVoice':
+    'ℹ️ Your browser does not support speech recognition; type your order.',
+  'coffee.wellDone': 'Well ordered! ✅',
+};
+
+export const DICTIONARIES = { es, en } as const;
+
+export type Language = keyof typeof DICTIONARIES;

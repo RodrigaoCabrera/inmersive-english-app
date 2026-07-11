@@ -20,6 +20,7 @@ import {
 } from '../../../activities/runner/RunnerLogic';
 import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { InputManager } from '../../../core/input/InputManager';
+import { i18n } from '../../../ui/i18n/I18n';
 import { createTextSprite } from './TextSprite';
 
 const ROAD_HALF_WIDTH = 5;
@@ -161,7 +162,11 @@ export class RunnerScene implements Minigame {
   private async handleFinished(): Promise<void> {
     const summary = await this.request.session.finish(this.activityId);
     if (this.hud) {
-      this.hud.textContent = `¡Meta! ${summary.correct}/${summary.total} · +${summary.xpEarned} XP`;
+      this.hud.textContent = i18n.t('runner.finish', {
+        correct: summary.correct,
+        total: summary.total,
+        xp: summary.xpEarned,
+      });
     }
     setTimeout(() => this.finishedCallback?.(summary), 2000);
   }
@@ -180,8 +185,11 @@ export class RunnerScene implements Minigame {
       return;
     }
     this.hud.textContent = this.options.listening
-      ? `🔊 ¿Qué escuchaste? · aciertos: ${this.score}`
-      : `${prompt.toUpperCase()} · aciertos: ${this.score}`;
+      ? i18n.t('runner.listening', { score: this.score })
+      : i18n.t('runner.prompt', {
+          prompt: prompt.toUpperCase(),
+          score: this.score,
+        });
   }
 }
 

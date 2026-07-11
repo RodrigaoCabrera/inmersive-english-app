@@ -14,6 +14,7 @@ export default getViteConfig({
         'src/pages/**',
         'src/content/**',
         'src/core/RafScheduler.ts', // requestAnimationFrame glue, browser-only
+        'src/ui/overlays/**', // DOM-only presentation, verified in browser
       ],
     },
   },

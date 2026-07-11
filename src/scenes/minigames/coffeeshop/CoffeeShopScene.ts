@@ -19,6 +19,7 @@ import type { Scenario } from '../../../activities/situational/Scenario';
 import { ScenarioFlow } from '../../../activities/situational/ScenarioFlow';
 import type { SpeechRecognitionAdapter } from '../../../audio/SpeechRecognitionAdapter';
 import type { TtsAdapter } from '../../../audio/TtsAdapter';
+import { i18n } from '../../../ui/i18n/I18n';
 
 export interface CoffeeShopDeps {
   readonly tts: TtsAdapter;
@@ -112,12 +113,12 @@ export class CoffeeShopScene implements Minigame {
       return;
     }
     this.overlay.append(
-      title(`☕ ${this.scenario.npcName} te enseña a pedir`),
+      title(i18n.t('coffee.tutorialTitle', { npc: this.scenario.npcName })),
       bigText(`“${line.english}”`),
       smallText(line.explanation),
       buttonRow([
-        button('🔊 Escuchar', () => this.deps.tts.speak(line.english)),
-        button('Continuar →', () => {
+        button(i18n.t('coffee.listen'), () => this.deps.tts.speak(line.english)),
+        button(i18n.t('coffee.continue'), () => {
           this.flow.advanceTutorial();
           this.renderPhase();
         }),
@@ -132,7 +133,7 @@ export class CoffeeShopScene implements Minigame {
     }
     const input = document.createElement('input');
     input.type = 'text';
-    input.placeholder = 'Escribí tu pedido en inglés…';
+    input.placeholder = i18n.t('coffee.placeholder');
     input.style.cssText =
       'width:100%;padding:0.6rem;border-radius:8px;border:none;font-size:1rem;margin:0.6rem 0;box-sizing:border-box';
 
@@ -159,11 +160,11 @@ export class CoffeeShopScene implements Minigame {
       }
     });
 
-    const controls = [button('Enviar', submit)];
+    const controls = [button(i18n.t('coffee.send'), submit)];
     if (this.deps.recognition.isSupported) {
-      const mic = button('🎤 Decirlo', () => {
+      const mic = button(i18n.t('coffee.speak'), () => {
         mic.disabled = true;
-        mic.textContent = '🎤 Escuchando…';
+        mic.textContent = i18n.t('coffee.listening');
         this.deps.recognition
           .listen()
           .then((heard) => {
@@ -171,23 +172,23 @@ export class CoffeeShopScene implements Minigame {
             submit();
           })
           .catch(() => {
-            feedbackNode.textContent = 'No te escuché, probá de nuevo.';
+            feedbackNode.textContent = i18n.t('coffee.notHeard');
           })
           .finally(() => {
             mic.disabled = false;
-            mic.textContent = '🎤 Decirlo';
+            mic.textContent = i18n.t('coffee.speak');
           });
       });
       controls.push(mic);
     } else {
       feedbackNode.append(
         document.createElement('br'),
-        'ℹ️ Tu navegador no soporta reconocimiento de voz; escribí tu pedido.',
+        i18n.t('coffee.noVoice'),
       );
     }
 
     this.overlay.append(
-      title(`☕ En la barra — ${this.scenario.npcName} espera tu pedido`),
+      title(i18n.t('coffee.counterTitle', { npc: this.scenario.npcName })),
       smallText(this.scenario.instruction),
       input,
       feedbackNode,
@@ -203,7 +204,7 @@ export class CoffeeShopScene implements Minigame {
     this.overlay.replaceChildren(
       title(`☕ ${this.scenario.npcName}`),
       bigText(`“${this.scenario.successReply}”`),
-      smallText('¡Bien pedido! ✅'),
+      smallText(i18n.t('coffee.wellDone')),
     );
     this.deps.tts.speak(this.scenario.successReply);
 

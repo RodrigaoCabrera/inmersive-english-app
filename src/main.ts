@@ -5,14 +5,14 @@ import { buildChoiceExercises } from './activities/exerciseBuilder';
 import type { MinigameSummary } from './activities/Minigame';
 import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
 import { TtsAdapter } from './audio/TtsAdapter';
-import { COFFEE_SHOP_SCENARIO } from './content/coffeeShopScenario';
-import { CoffeeShopScene } from './scenes/minigames/coffeeshop/CoffeeShopScene';
 import { BALANCE } from './config/balance';
 import { EventBus } from './core/EventBus';
 import type { GameEvents } from './core/events';
 import { GameEngine } from './core/GameEngine';
 import { InputManager } from './core/input/InputManager';
 import { RafScheduler } from './core/RafScheduler';
+import { GameStateMachine } from './core/states/GameStateMachine';
+import { COFFEE_SHOP_SCENARIO } from './content/coffeeShopScenario';
 import { DEMO_ITEMS, DEMO_UNIT } from './content/demoItems';
 import { EntityFactory } from './entities/EntityFactory';
 import { SessionPlanner } from './learning/SessionPlanner';
@@ -21,9 +21,15 @@ import { createIndexedDbRepositories } from './persistence/indexeddb/IndexedDbRe
 import { AssetLoader } from './scenes/assets/AssetLoader';
 import { GltfModelSource } from './scenes/assets/GltfModelSource';
 import { ExplorationScene } from './scenes/ExplorationScene';
+import { CoffeeShopScene } from './scenes/minigames/coffeeshop/CoffeeShopScene';
 import { RunnerScene } from './scenes/minigames/runner/RunnerScene';
 import { SceneManager } from './scenes/SceneManager';
 import { DEMO_ZONE } from './scenes/zones/demoZone';
+import { i18n } from './ui/i18n/I18n';
+import { Hud } from './ui/overlays/Hud';
+import { MainMenu } from './ui/overlays/MainMenu';
+import { PauseOverlay } from './ui/overlays/PauseOverlay';
+import { ResultsPanel } from './ui/overlays/ResultsPanel';
 
 /** Maps world entity ids to the activity they launch. */
 const ACTIVITY_BY_SOURCE: Record<string, { kind: string; id: string }> = {
@@ -47,12 +53,14 @@ async function bootstrap(): Promise<void> {
     container.clientWidth / container.clientHeight;
 
   const repositories = await createIndexedDbRepositories();
+  const settings = await repositories.settings.load();
+  i18n.setLanguage(settings.language === 'en' ? 'en' : 'es');
+
   const bus = new EventBus<GameEvents>();
   const entityFactory = new EntityFactory(
     new AssetLoader(new GltfModelSource()),
   );
   const sceneManager = new SceneManager(renderer);
-
   const tts = new TtsAdapter();
   const recognition = new SpeechRecognitionAdapter();
 
@@ -66,6 +74,32 @@ async function bootstrap(): Promise<void> {
     'situational',
     (request) => new CoffeeShopScene(request, { tts, recognition }),
   );
+
+  // --- UI overlays -------------------------------------------------------
+  const menu = new MainMenu();
+  const pauseOverlay = new PauseOverlay();
+  const resultsPanel = new ResultsPanel();
+  const hud = new Hud();
+
+  async function refreshHud(): Promise<void> {
+    const [progress, states] = await Promise.all([
+      repositories.progress.load(),
+      repositories.srs.loadAll(),
+    ]);
+    const zoneDone = DEMO_UNIT.collectItems().filter((item) =>
+      states.has(item.id),
+    ).length;
+    hud.update({
+      xp: progress.xp,
+      streakDays: progress.streak.current,
+      zoneName: 'A1',
+      zoneDone,
+      zoneTotal: DEMO_UNIT.itemCount(),
+    });
+  }
+
+  // --- engine and scenes --------------------------------------------------
+  const engine = GameEngine.initialize(new RafScheduler());
 
   let currentExploration: ExplorationScene | null = null;
 
@@ -86,9 +120,53 @@ async function bootstrap(): Promise<void> {
     return exploration;
   }
 
+  // --- game state machine --------------------------------------------------
+  const machine = new GameStateMachine(
+    {
+      menu: {
+        name: 'menu',
+        onEnter: () =>
+          menu.show(
+            () => machine.transitionTo('exploring'),
+            (language) => {
+              void repositories.settings.save({ ...settings, language });
+              hud.rerender();
+            },
+          ),
+        onExit: () => menu.hide(),
+      },
+      exploring: { name: 'exploring' },
+      inActivity: { name: 'inActivity' },
+      paused: {
+        name: 'paused',
+        onEnter: () => {
+          engine.pause();
+          pauseOverlay.show(() => machine.transitionTo('exploring'));
+        },
+        onExit: () => {
+          engine.resume();
+          pauseOverlay.hide();
+        },
+      },
+    },
+    'menu',
+    bus,
+  );
+
+  InputManager.getInstance().setCommand('pause', {
+    execute: () => {
+      if (machine.current === 'exploring') {
+        machine.transitionTo('paused');
+      } else if (machine.current === 'paused') {
+        machine.transitionTo('exploring');
+      }
+    },
+  });
+
+  // --- activities -----------------------------------------------------------
   async function launchActivity(sourceId: string): Promise<void> {
     const activity = ACTIVITY_BY_SOURCE[sourceId];
-    if (!activity || !hint) {
+    if (!activity || !hint || !machine.canTransitionTo('inActivity')) {
       return;
     }
 
@@ -102,7 +180,7 @@ async function bootstrap(): Promise<void> {
       );
       const targets = [...plan.review, ...plan.fresh].slice(0, 10);
       if (targets.length === 0) {
-        hint.textContent = '¡Todo repasado por hoy! Volvé mañana.';
+        hint.textContent = i18n.t('hint.allReviewed');
         return;
       }
       exercises = buildChoiceExercises(targets, DEMO_ITEMS);
@@ -126,13 +204,14 @@ async function bootstrap(): Promise<void> {
     });
     minigame.onFinished((summary: MinigameSummary) => {
       void enterExploration().then(() => {
-        hint.textContent = `Actividad completada: ${summary.correct}/${summary.total} · +${summary.xpEarned} XP`;
-        activityMessageUntil = performance.now() + 4000;
+        machine.transitionTo('exploring');
+        resultsPanel.show(summary, () => void refreshHud());
       });
     });
 
     currentExploration = null;
     hint.textContent = '';
+    machine.transitionTo('inActivity');
     await sceneManager.switchTo(minigame);
   }
 
@@ -141,24 +220,27 @@ async function bootstrap(): Promise<void> {
       console.error('Failed to launch activity', error),
     );
   });
+  bus.on('item:reviewed', () => void refreshHud());
+  // XP/streak are persisted when the activity finishes, so refresh again.
+  bus.on('activity:completed', () => void refreshHud());
 
+  // --- boot ------------------------------------------------------------------
   await enterExploration();
   InputManager.getInstance().attach(window);
+  hud.mount();
+  await refreshHud();
+  i18n.onChange(() => hud.rerender());
 
-  const engine = GameEngine.initialize(new RafScheduler());
   engine.addUpdatable(sceneManager);
   engine.addRenderable(sceneManager);
-
-  // Minimal interaction feedback until the real HUD lands in Phase 7.
-  let activityMessageUntil = 0;
   engine.addUpdatable({
     update: () => {
-      if (!currentExploration || performance.now() < activityMessageUntil) {
+      if (!currentExploration || machine.current !== 'exploring') {
         return;
       }
       const target = currentExploration.interactionTarget;
       hint.textContent = target
-        ? `Presiona E para interactuar (${target})`
+        ? i18n.t('hint.interact', { target })
         : '';
     },
   });

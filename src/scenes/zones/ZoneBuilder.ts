@@ -1,8 +1,8 @@
 import {
-  AmbientLight,
   Box3,
   BoxGeometry,
   DirectionalLight,
+  HemisphereLight,
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -119,28 +119,40 @@ export class ZoneBuilder {
   }
 }
 
-function createLights(): [AmbientLight, DirectionalLight] {
-  const ambient = new AmbientLight(0xffffff, 0.6);
-  const sun = new DirectionalLight(0xffffff, 1.6);
-  sun.position.set(10, 20, 8);
-  return [ambient, sun];
+function createLights(): [HemisphereLight, DirectionalLight] {
+  // Sky/ground bounce plus a shadow-casting sun.
+  const hemisphere = new HemisphereLight(0xbfd9ff, 0x7a9b6a, 0.9);
+  const sun = new DirectionalLight(0xfff2d9, 2.2);
+  sun.position.set(18, 30, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -45;
+  sun.shadow.camera.right = 45;
+  sun.shadow.camera.top = 45;
+  sun.shadow.camera.bottom = -45;
+  sun.shadow.camera.far = 90;
+  return [hemisphere, sun];
 }
 
 function createGround([width, depth]: readonly [number, number]): Mesh {
   const ground = new Mesh(
     new PlaneGeometry(width, depth),
-    new MeshStandardMaterial({ color: 0x4c7a4c }),
+    new MeshStandardMaterial({ color: 0x69a15e }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.name = 'ground';
+  ground.receiveShadow = true;
   return ground;
 }
 
+/** Walls render as hedges (world/garden boundaries) and block movement. */
 function createWall(wall: WallDescriptor): { mesh: Mesh; collider: Box3 } {
   const mesh = new Mesh(
     new BoxGeometry(...wall.size),
-    new MeshStandardMaterial({ color: 0x9a9a9a }),
+    new MeshStandardMaterial({ color: 0x3f6d33 }),
   );
   mesh.position.set(...wall.center);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   return { mesh, collider: new Box3().setFromObject(mesh) };
 }

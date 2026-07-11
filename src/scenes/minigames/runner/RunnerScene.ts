@@ -21,6 +21,8 @@ import {
 import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { InputManager } from '../../../core/input/InputManager';
 import { i18n } from '../../../ui/i18n/I18n';
+import type { AssetLoader } from '../../assets/AssetLoader';
+import { MODELS, MODEL_SCALE } from '../../assets/models';
 import { createTextSprite } from './TextSprite';
 
 const ROAD_HALF_WIDTH = 5;
@@ -29,6 +31,8 @@ const ROAD_HALF_WIDTH = 5;
 export interface RunnerSceneOptions {
   readonly listening?: boolean;
   readonly tts?: TtsAdapter;
+  /** When provided, the car uses a real vehicle model. */
+  readonly assets?: AssetLoader;
 }
 
 /**
@@ -68,7 +72,7 @@ export class RunnerScene implements Minigame {
     this.finishedCallback = callback;
   }
 
-  load(): Promise<void> {
+  async load(): Promise<void> {
     const ambient = new AmbientLight(0xffffff, 0.7);
     const sun = new DirectionalLight(0xffffff, 1.4);
     sun.position.set(6, 15, 5);
@@ -76,6 +80,13 @@ export class RunnerScene implements Minigame {
 
     this.scene.add(createRoad(this.logic.finishZ));
     this.scene.add(this.car);
+    if (this.options.assets) {
+      const model = await this.options.assets.load(MODELS.vehicles.sedan);
+      model.scale.setScalar(MODEL_SCALE.vehicle);
+      model.rotation.y = Math.PI; // face the driving direction (-Z)
+      this.car.clear();
+      this.car.add(model);
+    }
 
     for (const gate of this.logic.gates) {
       const mesh = createGateMesh(gate);

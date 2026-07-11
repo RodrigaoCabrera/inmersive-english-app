@@ -1,4 +1,4 @@
-import { WebGLRenderer } from 'three';
+import { PCFSoftShadowMap, WebGLRenderer } from 'three';
 import { ActivityFactory } from './activities/ActivityFactory';
 import { ActivitySession } from './activities/ActivitySession';
 import { buildChoiceExercises } from './activities/exerciseBuilder';
@@ -65,6 +65,8 @@ async function bootstrap(): Promise<void> {
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   const aspectRatio = (): number =>
     container.clientWidth / container.clientHeight;
@@ -75,18 +77,20 @@ async function bootstrap(): Promise<void> {
   i18n.setLanguage(settings.language === 'en' ? 'en' : 'es');
 
   const bus = new EventBus<GameEvents>();
-  const entityFactory = new EntityFactory(
-    new AssetLoader(new GltfModelSource()),
-  );
+  const assets = new AssetLoader(new GltfModelSource());
+  const entityFactory = new EntityFactory(assets);
   const sceneManager = new SceneManager(renderer);
   const tts = new TtsAdapter();
   const recognition = new SpeechRecognitionAdapter();
 
   const activityFactory = new ActivityFactory();
-  activityFactory.register('runner', (request) => new RunnerScene(request));
+  activityFactory.register(
+    'runner',
+    (request) => new RunnerScene(request, { assets }),
+  );
   activityFactory.register(
     'listening',
-    (request) => new RunnerScene(request, { listening: true, tts }),
+    (request) => new RunnerScene(request, { listening: true, tts, assets }),
   );
   activityFactory.register(
     'situational',

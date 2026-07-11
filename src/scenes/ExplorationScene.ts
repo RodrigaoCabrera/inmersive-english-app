@@ -1,4 +1,5 @@
 import {
+  Box3,
   CapsuleGeometry,
   Color,
   Fog,
@@ -8,6 +9,7 @@ import {
   PerspectiveCamera,
   Scene,
   SphereGeometry,
+  Vector3,
 } from 'three';
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
@@ -17,6 +19,8 @@ import type { EntityFactory } from '../entities/EntityFactory';
 import { InteractionSystem } from '../entities/InteractionSystem';
 import { PlayerController } from '../entities/player/PlayerController';
 import { ThirdPersonCamera } from '../entities/player/ThirdPersonCamera';
+import { CharacterAnimator } from './assets/CharacterAnimator';
+import { MODELS, MODEL_SCALE } from './assets/models';
 import type { GameScene } from './SceneManager';
 import { ZoneBuilder, type ZoneDescriptor } from './zones/ZoneBuilder';
 
@@ -32,6 +36,8 @@ export class ExplorationScene implements GameScene {
   private controller: PlayerController | null = null;
   private cameraRig: ThirdPersonCamera | null = null;
   private interactions: InteractionSystem | null = null;
+  private playerAnimator: CharacterAnimator | null = null;
+  private readonly npcAnimators: CharacterAnimator[] = [];
 
   constructor(
     readonly id: string,
@@ -54,6 +60,7 @@ export class ExplorationScene implements GameScene {
     this.scene.add(zone.root.object3d);
     this.player.position.copy(zone.spawn);
     this.scene.add(this.player);
+    await this.loadPlayerModel();
 
     const input = InputManager.getInstance();
     this.controller = new PlayerController(this.player, input, zone.colliders);
@@ -64,17 +71,57 @@ export class ExplorationScene implements GameScene {
       this.bus,
       input,
     );
+
+    // Idle animation for every rigged NPC in the zone.
+    for (const entity of zone.root.collectEntities()) {
+      if (entity.kind === 'npc' && entity.object3d.animations.length > 0) {
+        const animator = new CharacterAnimator(entity.object3d);
+        animator.play(entity.idleClip);
+        this.npcAnimators.push(animator);
+      }
+    }
   }
 
   update(deltaSeconds: number): void {
     this.controller?.update(deltaSeconds);
     this.cameraRig?.update(deltaSeconds);
     this.interactions?.update();
+
+    this.playerAnimator?.play(this.controller?.isMoving ? 'walk' : 'idle');
+    this.playerAnimator?.update(deltaSeconds);
+    for (const animator of this.npcAnimators) {
+      animator.update(deltaSeconds);
+    }
   }
 
   /** Entity the player could interact with right now (for the UI hint). */
   get interactionTarget(): string | null {
     return this.interactions?.currentTarget?.id ?? null;
+  }
+
+  /** Swaps the gray-box avatar for the real character model. */
+  private async loadPlayerModel(): Promise<void> {
+    const model = await this.factory.assets.load(MODELS.characters.player);
+    model.scale.setScalar(MODEL_SCALE.character);
+    model.traverse((child) => {
+      child.castShadow = true;
+    });
+    this.player.clear();
+    this.player.add(model);
+    if (model.animations.length > 0) {
+      this.playerAnimator = new CharacterAnimator(model);
+      this.playerAnimator.play('idle');
+    }
+  }
+
+  /** Dev-only: world-space size of a named object (asset scale tuning). */
+  measureObject(name: string): [number, number, number] | null {
+    const object = this.scene.getObjectByName(name);
+    if (!object) {
+      return null;
+    }
+    const size = new Box3().setFromObject(object).getSize(new Vector3());
+    return [size.x, size.y, size.z];
   }
 
   /** Dev-only introspection for debugging/E2E. */

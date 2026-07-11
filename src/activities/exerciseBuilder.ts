@@ -12,6 +12,7 @@ export function buildChoiceExercises(
   targets: readonly LearningItem[],
   pool: readonly LearningItem[],
   rng: () => number = Math.random,
+  assetFor: (itemId: string) => string | undefined = () => undefined,
 ): ChoiceExercise[] {
   if (pool.length < OPTION_COUNT) {
     throw new Error(
@@ -25,10 +26,14 @@ export function buildChoiceExercises(
       rng,
     ).slice(0, OPTION_COUNT - 1);
 
-    const options = shuffle([item, ...distractors], rng).map((option) => ({
-      id: option.id,
-      label: option.translation,
-    }));
+    const options = shuffle([item, ...distractors], rng).map((option) => {
+      const assetUrl = assetFor(option.id);
+      return {
+        id: option.id,
+        label: option.translation,
+        ...(assetUrl !== undefined ? { assetUrl } : {}),
+      };
+    });
 
     return {
       kind: 'choice' as const,

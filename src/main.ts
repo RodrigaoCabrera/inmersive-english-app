@@ -6,6 +6,7 @@ import type { MinigameSummary } from './activities/Minigame';
 import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
 import { TtsAdapter } from './audio/TtsAdapter';
 import { BALANCE } from './config/balance';
+import { ITEM_MODELS } from './content/itemAssets';
 import { loadContent } from './content/loader';
 import { EventBus } from './core/EventBus';
 import type { GameEvents } from './core/events';
@@ -260,7 +261,9 @@ async function bootstrap(): Promise<void> {
         showHintMessage(i18n.t('hint.allReviewed'));
         return;
       }
-      exercises = buildChoiceExercises(targets, pool);
+      exercises = buildChoiceExercises(targets, pool, undefined, (itemId) =>
+        ITEM_MODELS[itemId],
+      );
     }
 
     const scenario = content.scenarios.get(activity.id);

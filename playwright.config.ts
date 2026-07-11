@@ -8,7 +8,9 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run dev',
+    // Astro 7 daemonizes `astro dev`, so keep the spawned process alive or
+    // Playwright reports "exited early". Reuses an already-running server.
+    command: 'npx astro dev && node -e "setInterval(() => {}, 60000)"',
     url: 'http://localhost:4321',
     reuseExistingServer: true,
     timeout: 60_000,

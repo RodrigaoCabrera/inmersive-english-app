@@ -62,8 +62,9 @@ statements / 84 % branches** (los módulos de dominio `learning/`,
 
 ## Deuda conocida (post-MVP)
 
-- Objetos del Runner: cajas con etiqueta de significado; falta mapear
-  palabra→modelo 3D (packs de comida/animales de Kenney).
+- ~~Objetos del Runner: cajas con etiqueta~~ → Resuelto: 22 ítems A1 con
+  modelo 3D real (registro `src/content/itemAssets.ts`, Kenney Food/Furniture/
+  Car + Quaternius Farm Animals); el resto cae a caja etiquetada.
 - Interior del Coffee Shop con primitivas (la escena exterior ya usa modelos).
 - Conversación libre en escenarios (NLP/LLM) y más escenarios por nivel.
 - Animación de caminar del personaje durante el runner (el auto ya es real).

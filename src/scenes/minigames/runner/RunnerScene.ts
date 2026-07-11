@@ -1,12 +1,14 @@
 import {
   BoxGeometry,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   AmbientLight,
   Fog,
   Group,
   Mesh,
   MeshStandardMaterial,
+  type Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -22,8 +24,17 @@ import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { InputManager } from '../../../core/input/InputManager';
 import { i18n } from '../../../ui/i18n/I18n';
 import type { AssetLoader } from '../../assets/AssetLoader';
+import { fitModelToSize } from '../../assets/fitModel';
 import { MODELS, MODEL_SCALE } from '../../assets/models';
 import { createTextSprite } from './TextSprite';
+
+/** Everything rendered for one gate; `base` gives result feedback. */
+interface GateVisual {
+  readonly group: Group;
+  readonly base: MeshStandardMaterial;
+  /** Model to slowly spin for readability (null for labeled boxes). */
+  readonly spin: Object3D | null;
+}
 
 const ROAD_HALF_WIDTH = 5;
 
@@ -48,7 +59,7 @@ export class RunnerScene implements Minigame {
 
   private readonly logic: RunnerLogic;
   private readonly car = createCar();
-  private readonly gateMeshes = new Map<RunnerGate, Mesh>();
+  private readonly gateVisuals = new Map<RunnerGate, GateVisual>();
   private hud: HTMLDivElement | null = null;
   private feedbackUntil = 0;
   private feedbackText = '';
@@ -89,9 +100,9 @@ export class RunnerScene implements Minigame {
     }
 
     for (const gate of this.logic.gates) {
-      const mesh = createGateMesh(gate);
-      this.gateMeshes.set(gate, mesh);
-      this.scene.add(mesh);
+      const visual = await this.createGateVisual(gate);
+      this.gateVisuals.set(gate, visual);
+      this.scene.add(visual.group);
     }
     this.scene.add(createFinishLine(this.logic.finishZ));
 
@@ -117,6 +128,13 @@ export class RunnerScene implements Minigame {
       this.logic.carZ + 10,
     );
     this.camera.lookAt(this.logic.carX * 0.8, 1, this.logic.carZ - 8);
+
+    // Slow spin makes 3D objects readable while approaching them.
+    for (const visual of this.gateVisuals.values()) {
+      if (visual.spin) {
+        visual.spin.rotation.y += deltaSeconds * 0.9;
+      }
+    }
 
     this.speakCurrentPrompt();
     this.updateHud();
@@ -156,16 +174,48 @@ export class RunnerScene implements Minigame {
     this.paintWaveResult(outcome);
   }
 
+  /** Builds a gate: the real 3D object when available, a labeled box
+   * otherwise. The base disc has its own material for result feedback
+   * (model materials are shared between clones and must not be tinted). */
+  private async createGateVisual(gate: RunnerGate): Promise<GateVisual> {
+    const group = new Group();
+    group.position.set(gate.x, 0, gate.z);
+
+    const base = new MeshStandardMaterial({ color: 0x55627a });
+    const disc = new Mesh(new CylinderGeometry(1.15, 1.15, 0.08, 24), base);
+    disc.position.y = 0.04;
+    group.add(disc);
+
+    let spin: Object3D | null = null;
+    if (gate.option.assetUrl && this.options.assets) {
+      const model = await this.options.assets.load(gate.option.assetUrl);
+      fitModelToSize(model, 1.7);
+      model.position.y += 0.08; // rest on the disc
+      group.add(model);
+      spin = model;
+    } else {
+      const box = new Mesh(
+        new BoxGeometry(1.6, 1.6, 0.6),
+        new MeshStandardMaterial({ color: 0x4f9dff }),
+      );
+      box.position.y = 0.88;
+      const label = createTextSprite(gate.option.label);
+      label.position.y = 1.6;
+      box.add(label);
+      group.add(box);
+    }
+    return { group, base, spin };
+  }
+
   private paintWaveResult(outcome: WaveOutcome): void {
-    for (const [gate, mesh] of this.gateMeshes) {
+    for (const [gate, visual] of this.gateVisuals) {
       if (gate.waveIndex !== this.logic.results.length - 1) {
         continue;
       }
-      const material = mesh.material as MeshStandardMaterial;
       if (gate.option.id === outcome.exercise.correctOptionId) {
-        material.color.set(0x35c46a); // always reveal the correct one
+        visual.base.color.set(0x35c46a); // always reveal the correct one
       } else if (gate.option.id === outcome.chosenOptionId) {
-        material.color.set(0xd6453d); // chosen and wrong
+        visual.base.color.set(0xd6453d); // chosen and wrong
       }
     }
   }
@@ -230,18 +280,6 @@ function createRoad(finishZ: number): Mesh {
   road.rotation.x = -Math.PI / 2;
   road.position.z = -length / 2 + 15;
   return road;
-}
-
-function createGateMesh(gate: RunnerGate): Mesh {
-  const mesh = new Mesh(
-    new BoxGeometry(1.6, 1.6, 0.6),
-    new MeshStandardMaterial({ color: 0x4f9dff }),
-  );
-  mesh.position.set(gate.x, 0.8, gate.z);
-  const label = createTextSprite(gate.option.label);
-  label.position.y = 1.6;
-  mesh.add(label);
-  return mesh;
 }
 
 function createFinishLine(finishZ: number): Mesh {

@@ -1,7 +1,10 @@
 import { PCFSoftShadowMap, WebGLRenderer } from 'three';
 import { ActivityFactory } from './activities/ActivityFactory';
 import { ActivitySession } from './activities/ActivitySession';
-import { buildChoiceExercises } from './activities/exerciseBuilder';
+import {
+  buildChoiceExercises,
+  selectObjectItems,
+} from './activities/exerciseBuilder';
 import type { MinigameSummary } from './activities/Minigame';
 import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
 import { TtsAdapter } from './audio/TtsAdapter';
@@ -256,13 +259,21 @@ async function bootstrap(): Promise<void> {
         Date.now(),
         BALANCE.session,
       );
-      const targets = [...plan.review, ...plan.fresh].slice(0, 10);
-      if (targets.length === 0) {
+      const planned = [...plan.review, ...plan.fresh];
+      if (planned.length === 0) {
         showHintMessage(i18n.t('hint.allReviewed'));
         return;
       }
-      exercises = buildChoiceExercises(targets, pool, undefined, (itemId) =>
-        ITEM_MODELS[itemId],
+      // The car game only trains object-representable words; abstract
+      // vocabulary is learned through other activity types.
+      const selection = selectObjectItems(planned, pool, (id) =>
+        Boolean(ITEM_MODELS[id]),
+      );
+      exercises = buildChoiceExercises(
+        selection.targets.slice(0, 10),
+        selection.pool,
+        undefined,
+        (itemId) => ITEM_MODELS[itemId],
       );
     }
 

@@ -13,6 +13,25 @@ export interface OptionAsset {
   readonly size?: number;
 }
 
+/**
+ * Object-based minigames (the runner) must only train words that can be
+ * represented by a 3D object — abstract words (greetings, actions...)
+ * belong to other activity types. Falls back to the unfiltered selection
+ * when a level has no modeled items yet, so it stays playable.
+ */
+export function selectObjectItems(
+  targets: readonly LearningItem[],
+  pool: readonly LearningItem[],
+  hasModel: (itemId: string) => boolean,
+): { targets: readonly LearningItem[]; pool: readonly LearningItem[] } {
+  const modeledTargets = targets.filter((item) => hasModel(item.id));
+  const modeledPool = pool.filter((item) => hasModel(item.id));
+  if (modeledTargets.length === 0 || modeledPool.length < 3) {
+    return { targets, pool };
+  }
+  return { targets: modeledTargets, pool: modeledPool };
+}
+
 export function buildChoiceExercises(
   targets: readonly LearningItem[],
   pool: readonly LearningItem[],

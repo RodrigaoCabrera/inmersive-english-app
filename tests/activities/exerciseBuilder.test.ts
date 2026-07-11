@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildChoiceExercises } from '../../src/activities/exerciseBuilder';
+import {
+  buildChoiceExercises,
+  selectObjectItems,
+} from '../../src/activities/exerciseBuilder';
 import type { LearningItem } from '../../src/learning/items';
 
 function item(id: string, english: string, translation: string): LearningItem {
@@ -60,5 +63,29 @@ describe('buildChoiceExercises', () => {
     expect(() =>
       buildChoiceExercises([pool[0]!], pool.slice(0, 2), () => 0.5),
     ).toThrow('at least 3');
+  });
+});
+
+describe('selectObjectItems (car game content rule)', () => {
+  const hasModel = (id: string): boolean => ['car', 'dog', 'house'].includes(id);
+  const modeled = [item('car', 'car', 'auto'), item('dog', 'dog', 'perro'), item('house', 'house', 'casa')];
+  const abstract = [item('hello', 'hello', 'hola'), item('please', 'please', 'por favor')];
+
+  it('keeps only object-representable words in targets and pool', () => {
+    const result = selectObjectItems([...abstract, ...modeled], [...abstract, ...modeled], hasModel);
+    expect(result.targets.map((i) => i.id)).toEqual(['car', 'dog', 'house']);
+    expect(result.pool.map((i) => i.id)).toEqual(['car', 'dog', 'house']);
+  });
+
+  it('falls back to the full selection when a level has no modeled items', () => {
+    const result = selectObjectItems(abstract, abstract, hasModel);
+    expect(result.targets).toEqual(abstract);
+    expect(result.pool).toEqual(abstract);
+  });
+
+  it('falls back when there are too few modeled items for 3 options', () => {
+    const thin = [modeled[0]!, ...abstract];
+    const result = selectObjectItems(thin, thin, hasModel);
+    expect(result.pool).toEqual(thin);
   });
 });

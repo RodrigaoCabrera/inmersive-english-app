@@ -23,6 +23,7 @@ function setup(initial: GameStateName = 'menu'): {
     {
       menu: state('menu'),
       zoneMap: state('zoneMap'),
+      tutorial: state('tutorial'),
       exploring: state('exploring'),
       inActivity: state('inActivity'),
       paused: state('paused'),

@@ -4,6 +4,7 @@ import type { GameEvents } from '../events';
 export type GameStateName =
   | 'menu'
   | 'zoneMap'
+  | 'tutorial'
   | 'exploring'
   | 'inActivity'
   | 'paused';
@@ -21,7 +22,8 @@ export interface GameState {
 /** Which state changes are legal. Anything else is a programming error. */
 const VALID_TRANSITIONS: Record<GameStateName, readonly GameStateName[]> = {
   menu: ['zoneMap', 'exploring'],
-  zoneMap: ['exploring'],
+  zoneMap: ['exploring', 'tutorial'],
+  tutorial: ['exploring'],
   exploring: ['inActivity', 'paused', 'menu', 'zoneMap'],
   inActivity: ['exploring'],
   paused: ['exploring', 'menu'],

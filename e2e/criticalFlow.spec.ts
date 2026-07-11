@@ -24,6 +24,11 @@ async function startGame(page: Page): Promise<void> {
   await page.getByRole('button', { name: /jugar|play/i }).click();
   // Zones are never locked: pick A1 from the zone picker to enter.
   await page.getByRole('button', { name: /^A1/ }).click();
+  // First-ever visit only: dismiss the one-time tutorial.
+  await page
+    .getByRole('button', { name: /entendido|got it/i })
+    .click({ timeout: 2000 })
+    .catch(() => {});
   await page.waitForFunction(
     () => (window as unknown as { __exploration?: unknown }).__exploration,
   );

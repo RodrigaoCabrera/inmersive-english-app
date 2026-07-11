@@ -78,7 +78,11 @@ export function describeRepositoryContract(
 
     it('round-trips saved settings', async () => {
       const { settings } = await makeRepositories();
-      const saved = { language: 'en', soundEnabled: false };
+      const saved = {
+        language: 'en',
+        soundEnabled: false,
+        hasSeenTutorial: true,
+      };
       await settings.save(saved);
       expect(await settings.load()).toEqual(saved);
     });

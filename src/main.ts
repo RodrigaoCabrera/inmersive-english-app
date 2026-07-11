@@ -40,6 +40,7 @@ import { Hud } from './ui/overlays/Hud';
 import { MainMenu } from './ui/overlays/MainMenu';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
+import { Tutorial } from './ui/overlays/Tutorial';
 import { ZoneMap, type ZoneSummary } from './ui/overlays/ZoneMap';
 
 /** Maps world entity ids to the activity they launch. */
@@ -105,9 +106,12 @@ async function bootstrap(): Promise<void> {
   // --- UI overlays -------------------------------------------------------
   const menu = new MainMenu();
   const zoneMap = new ZoneMap();
+  const tutorial = new Tutorial();
   const pauseOverlay = new PauseOverlay();
   const resultsPanel = new ResultsPanel();
   const hud = new Hud();
+  let hasSeenTutorial = settings.hasSeenTutorial;
+  let pendingZone: CefrLevel | null = null;
 
   // Transient hint messages survive the per-frame proximity hint updates.
   let hintLockUntil = 0;
@@ -198,6 +202,17 @@ async function bootstrap(): Promise<void> {
     await refreshHud();
   }
 
+  /** Enters the zone picked in the zone map, once any tutorial gate clears. */
+  async function enterSelectedZone(): Promise<void> {
+    if (!pendingZone) {
+      return;
+    }
+    const level = pendingZone;
+    pendingZone = null;
+    await enterExploration(level);
+    machine.transitionTo('exploring');
+  }
+
   // --- game state machine --------------------------------------------------
   const machine = new GameStateMachine(
     {
@@ -218,13 +233,30 @@ async function bootstrap(): Promise<void> {
         onEnter: () => {
           void buildZoneSummaries().then((zones) => {
             zoneMap.show(zones, (level) => {
-              void enterExploration(level).then(() =>
-                machine.transitionTo('exploring'),
-              );
+              pendingZone = level;
+              if (hasSeenTutorial) {
+                void enterSelectedZone();
+              } else {
+                machine.transitionTo('tutorial');
+              }
             });
           });
         },
         onExit: () => zoneMap.hide(),
+      },
+      tutorial: {
+        name: 'tutorial',
+        onEnter: () => {
+          tutorial.show(() => {
+            hasSeenTutorial = true;
+            void repositories.settings.save({
+              ...settings,
+              hasSeenTutorial: true,
+            });
+            void enterSelectedZone();
+          });
+        },
+        onExit: () => tutorial.hide(),
       },
       exploring: { name: 'exploring' },
       inActivity: { name: 'inActivity' },

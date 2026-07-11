@@ -23,4 +23,5 @@ export const progressSchema = z.object({
 export const settingsSchema = z.object({
   language: z.string().min(2),
   soundEnabled: z.boolean(),
+  hasSeenTutorial: z.boolean(),
 });

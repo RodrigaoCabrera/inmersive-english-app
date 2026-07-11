@@ -126,11 +126,11 @@ Orden = dependencia. Cada tarea termina con `test` + `typecheck` + `lint` verdes
 
 ## Fase 7 — UI, HUD e i18n
 
-- [ ] **T7.1** Sistema i18n liviano (diccionarios JSON, `es` default)
+- [x] **T7.1** Sistema i18n liviano (diccionarios JSON, `es` default)
   - Acceptance: `t('key')` tipado; cambiar idioma no requiere reload
   - Verify: tests unitarios
   - Files: `src/ui/i18n/*.ts`, tests
-- [ ] **T7.2** HUD (XP, racha, progreso de zona) + menú principal + pantalla de resultados
+- [x] **T7.2** HUD (XP, racha, progreso de zona) + menú principal + pantalla de resultados
   - Acceptance: overlay HTML reactivo a eventos del EventBus; ningún string hardcodeado
   - Verify: manual + grep de strings
   - Files: `src/ui/*.ts`, `src/ui/styles/*`

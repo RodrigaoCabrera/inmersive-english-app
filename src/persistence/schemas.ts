@@ -13,13 +13,11 @@ export const srsStateSchema = z.object({
   dueAtMs: z.number(),
 });
 
+// Older records carry a `streak` field; zod strips unknown keys on parse,
+// so they load fine without a migration.
 export const progressSchema = z.object({
   xp: z.number().min(0),
   completedLevels: z.array(z.enum(CEFR_LEVELS)),
-  streak: z.object({
-    current: z.number().int().min(0),
-    lastActiveDay: z.number().int().nullable(),
-  }),
 });
 
 export const settingsSchema = z.object({

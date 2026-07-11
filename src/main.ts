@@ -19,11 +19,7 @@ import { RafScheduler } from './core/RafScheduler';
 import { GameStateMachine } from './core/states/GameStateMachine';
 import { EntityFactory } from './entities/EntityFactory';
 import { nextLevel, type CefrLevel } from './learning/items';
-import {
-  completeLevel,
-  isLevelComplete,
-  isLevelUnlocked,
-} from './learning/progression';
+import { completeLevel, isLevelComplete } from './learning/progression';
 import { SessionPlanner } from './learning/SessionPlanner';
 import { Sm2Strategy } from './learning/srs/Sm2Strategy';
 import { createIndexedDbRepositories } from './persistence/indexeddb/IndexedDbRepositories';
@@ -131,7 +127,6 @@ async function bootstrap(): Promise<void> {
     const zoneDone = items.filter((item) => states.has(item.id)).length;
     hud.update({
       xp: progress.xp,
-      streakDays: progress.streak.current,
       zoneName: currentLevel,
       zoneDone,
       zoneTotal: items.length,
@@ -222,14 +217,8 @@ async function bootstrap(): Promise<void> {
   });
 
   // --- portals ---------------------------------------------------------------
+  // Zones are never locked; portals are free fast-travel between built zones.
   async function travelTo(destination: CefrLevel): Promise<void> {
-    const progress = await repositories.progress.load();
-    if (!isLevelUnlocked(destination, progress.completedLevels)) {
-      showHintMessage(
-        i18n.t('zone.locked', { required: currentLevel, zone: destination }),
-      );
-      return;
-    }
     await enterExploration(destination);
   }
 
@@ -315,7 +304,7 @@ async function bootstrap(): Promise<void> {
     );
   });
   bus.on('item:reviewed', () => void refreshHud());
-  // XP/streak are persisted when the activity finishes, so refresh again.
+  // XP is persisted when the activity finishes, so refresh again.
   bus.on('activity:completed', () => void refreshHud());
 
   // --- boot ------------------------------------------------------------------

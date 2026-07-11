@@ -3,13 +3,12 @@ import { el } from './dom';
 
 export interface HudData {
   readonly xp: number;
-  readonly streakDays: number;
   readonly zoneName: string;
   readonly zoneDone: number;
   readonly zoneTotal: number;
 }
 
-/** Persistent top-left HUD: XP, daily streak and zone progress. */
+/** Persistent top-left HUD: XP and zone progress. */
 export class Hud {
   private root: HTMLElement | null = null;
   private lastData: HudData | null = null;
@@ -32,7 +31,6 @@ export class Hud {
     }
     this.root.replaceChildren(
       el('div', '', i18n.t('hud.xp', { xp: data.xp })),
-      el('div', '', i18n.t('hud.streak', { days: data.streakDays })),
       el(
         'div',
         '',

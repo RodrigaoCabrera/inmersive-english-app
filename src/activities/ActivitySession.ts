@@ -1,7 +1,7 @@
 import { xpForGrade } from '../config/balance';
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
-import { addXp, recordActivity } from '../learning/progression';
+import { addXp } from '../learning/progression';
 import type {
   SchedulingStrategy,
   SrsState,
@@ -24,7 +24,7 @@ export interface ActivitySessionDeps {
 /**
  * Bridges gameplay and the learning domain: every submitted answer updates
  * the item's SM-2 state (persisted immediately) and accumulates XP;
- * finishing persists progress/streak and emits activity:completed.
+ * finishing persists progress and emits activity:completed.
  */
 export class ActivitySession {
   private states: Map<string, SrsState> | null = null;
@@ -52,13 +52,10 @@ export class ActivitySession {
     this.deps.bus.emit('item:reviewed', { itemId, grade: result.grade });
   }
 
-  /** Persists XP/streak and reports the summary. Call exactly once. */
+  /** Persists XP and reports the summary. Call exactly once. */
   async finish(activityId: string): Promise<MinigameSummary> {
     const progress = await this.deps.progress.load();
-    const updated = {
-      ...addXp(progress, this.xpEarned),
-      streak: recordActivity(progress.streak, this.deps.now()),
-    };
+    const updated = addXp(progress, this.xpEarned);
     await this.deps.progress.save(updated);
 
     this.deps.bus.emit('activity:completed', {

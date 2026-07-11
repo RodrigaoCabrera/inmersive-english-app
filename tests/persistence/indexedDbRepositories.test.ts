@@ -62,7 +62,6 @@ describe('indexeddb: corrupt data handling', () => {
     await first.progress.save({
       xp: 50,
       completedLevels: ['A1'],
-      streak: { current: 2, lastActiveDay: 20_000 },
     });
 
     // New connection over the same factory simulates a page reload.

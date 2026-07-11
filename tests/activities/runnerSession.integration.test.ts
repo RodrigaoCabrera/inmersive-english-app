@@ -23,9 +23,9 @@ const items = [
 ];
 
 // Full loop: a runner game is played, every crossed gate is submitted to
-// the session, SM-2 states are persisted per item and XP/streak update.
+// the session, SM-2 states are persisted per item and XP updates.
 describe('runner + session + persistence integration', () => {
-  it('persists SM-2 state per played item and accumulates XP/streak', async () => {
+  it('persists SM-2 state per played item and accumulates XP', async () => {
     const repos = createMemoryRepositories();
     const bus = new EventBus<GameEvents>();
     const reviewed = vi.fn();
@@ -67,10 +67,9 @@ describe('runner + session + persistence integration', () => {
       expect(state!.dueAtMs).toBeGreaterThanOrEqual(NOW);
     }
 
-    // XP matches graded answers; streak started today.
+    // XP matches graded answers.
     const progress = await repos.progress.load();
     expect(progress.xp).toBe(summary.xpEarned);
-    expect(progress.streak.current).toBe(1);
     expect(reviewed).toHaveBeenCalledTimes(3);
   });
 

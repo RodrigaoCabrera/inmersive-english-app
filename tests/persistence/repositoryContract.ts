@@ -64,7 +64,6 @@ export function describeRepositoryContract(
       const saved = {
         xp: 120,
         completedLevels: ['A1'] as const,
-        streak: { current: 3, lastActiveDay: 19_000 },
       };
       await progress.save(saved);
       expect(await progress.load()).toEqual(saved);

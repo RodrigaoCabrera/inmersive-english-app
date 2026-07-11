@@ -5,42 +5,8 @@ import {
   addXp,
   completeLevel,
   INITIAL_PROGRESS,
-  isLevelUnlocked,
-  recordActivity,
-  type StreakState,
+  recommendedLevel,
 } from '../../src/learning/progression';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-// Midday UTC so day-boundary arithmetic in tests is unambiguous.
-const NOW = Math.floor(1_700_000_000_000 / DAY_MS) * DAY_MS + DAY_MS / 2;
-
-describe('recordActivity (daily streak)', () => {
-  it('starts a streak on first activity', () => {
-    const streak = recordActivity(INITIAL_PROGRESS.streak, NOW);
-    expect(streak.current).toBe(1);
-  });
-
-  it('keeps the streak unchanged for a same-day repeat', () => {
-    const once = recordActivity(INITIAL_PROGRESS.streak, NOW);
-    const twice = recordActivity(once, NOW + 60_000);
-    expect(twice).toBe(once);
-  });
-
-  it('extends the streak on a consecutive day', () => {
-    const day1 = recordActivity(INITIAL_PROGRESS.streak, NOW);
-    const day2 = recordActivity(day1, NOW + DAY_MS);
-    expect(day2.current).toBe(2);
-  });
-
-  it('resets to 1 after skipping a day', () => {
-    const longStreak: StreakState = {
-      current: 7,
-      lastActiveDay: Math.floor(NOW / DAY_MS),
-    };
-    const afterGap = recordActivity(longStreak, NOW + 2 * DAY_MS);
-    expect(afterGap.current).toBe(1);
-  });
-});
 
 describe('XP', () => {
   it('awards XP by grade band', () => {
@@ -80,16 +46,18 @@ describe('isLevelComplete', () => {
   });
 });
 
-describe('level completion and unlocking', () => {
-  it('A1 is always unlocked', () => {
-    expect(isLevelUnlocked('A1', [])).toBe(true);
+describe('level completion and recommendation', () => {
+  it('recommends A1 for a fresh player', () => {
+    expect(recommendedLevel([])).toBe('A1');
   });
 
-  it('a level unlocks only when the previous one is completed', () => {
-    expect(isLevelUnlocked('A2', [])).toBe(false);
-    expect(isLevelUnlocked('A2', ['A1'])).toBe(true);
-    expect(isLevelUnlocked('C2', ['A1', 'A2', 'B1', 'B2'])).toBe(false);
-    expect(isLevelUnlocked('C2', ['A1', 'A2', 'B1', 'B2', 'C1'])).toBe(true);
+  it('recommends the first level not yet completed', () => {
+    expect(recommendedLevel(['A1'])).toBe('A2');
+    expect(recommendedLevel(['A1', 'A2', 'B1', 'B2'])).toBe('C1');
+  });
+
+  it('recommends the last level once everything is completed', () => {
+    expect(recommendedLevel(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])).toBe('C2');
   });
 
   it('records level completion once, immutably', () => {

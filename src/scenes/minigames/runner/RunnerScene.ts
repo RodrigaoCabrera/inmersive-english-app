@@ -24,6 +24,7 @@ import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { InputManager } from '../../../core/input/InputManager';
 import { i18n } from '../../../ui/i18n/I18n';
 import type { AssetLoader } from '../../assets/AssetLoader';
+import { CharacterAnimator } from '../../assets/CharacterAnimator';
 import { fitModelToSize } from '../../assets/fitModel';
 import { MODELS, MODEL_SCALE } from '../../assets/models';
 import { createTextSprite } from './TextSprite';
@@ -60,6 +61,7 @@ export class RunnerScene implements Minigame {
   private readonly logic: RunnerLogic;
   private readonly car = createCar();
   private readonly gateVisuals = new Map<RunnerGate, GateVisual>();
+  private readonly gateAnimators: CharacterAnimator[] = [];
   private hud: HTMLDivElement | null = null;
   private feedbackUntil = 0;
   private feedbackText = '';
@@ -135,6 +137,9 @@ export class RunnerScene implements Minigame {
         visual.spin.rotation.y += deltaSeconds * 0.9;
       }
     }
+    for (const animator of this.gateAnimators) {
+      animator.update(deltaSeconds);
+    }
 
     this.speakCurrentPrompt();
     this.updateHud();
@@ -189,10 +194,15 @@ export class RunnerScene implements Minigame {
     let spin: Object3D | null = null;
     if (gate.option.assetUrl && this.options.assets) {
       const model = await this.options.assets.load(gate.option.assetUrl);
-      fitModelToSize(model, 1.7);
+      fitModelToSize(model, gate.option.assetSize ?? 1.7);
       model.position.y += 0.08; // rest on the disc
       group.add(model);
       spin = model;
+      if (model.animations.length > 0) {
+        const animator = new CharacterAnimator(model);
+        animator.play('idle');
+        this.gateAnimators.push(animator);
+      }
     } else {
       const box = new Mesh(
         new BoxGeometry(1.6, 1.6, 0.6),

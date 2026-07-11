@@ -41,14 +41,16 @@ describe('buildChoiceExercises', () => {
 
   it('attaches the 3D model of each option when the resolver provides one', () => {
     const exercises = buildChoiceExercises([pool[0]!], pool, () => 0.4, (id) =>
-      id === 'car' ? '/assets/models/cars/sedan.glb' : undefined,
+      id === 'car'
+        ? { url: '/assets/models/cars/sedan.glb', size: 1.2 }
+        : undefined,
     );
 
     const options = exercises[0]!.options;
-    expect(options.find((o) => o.id === 'car')?.assetUrl).toBe(
-      '/assets/models/cars/sedan.glb',
-    );
-    // Options without a model omit the field entirely (labeled box fallback).
+    const car = options.find((o) => o.id === 'car');
+    expect(car?.assetUrl).toBe('/assets/models/cars/sedan.glb');
+    expect(car?.assetSize).toBe(1.2);
+    // Options without a model omit the fields entirely (labeled box fallback).
     expect(
       options.filter((o) => o.id !== 'car').every((o) => !('assetUrl' in o)),
     ).toBe(true);

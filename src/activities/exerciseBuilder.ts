@@ -8,11 +8,16 @@ const OPTION_COUNT = 3;
  * options (distractors) from the item pool. Randomness is injected so
  * tests are deterministic.
  */
+export interface OptionAsset {
+  readonly url: string;
+  readonly size?: number;
+}
+
 export function buildChoiceExercises(
   targets: readonly LearningItem[],
   pool: readonly LearningItem[],
   rng: () => number = Math.random,
-  assetFor: (itemId: string) => string | undefined = () => undefined,
+  assetFor: (itemId: string) => OptionAsset | undefined = () => undefined,
 ): ChoiceExercise[] {
   if (pool.length < OPTION_COUNT) {
     throw new Error(
@@ -27,11 +32,12 @@ export function buildChoiceExercises(
     ).slice(0, OPTION_COUNT - 1);
 
     const options = shuffle([item, ...distractors], rng).map((option) => {
-      const assetUrl = assetFor(option.id);
+      const asset = assetFor(option.id);
       return {
         id: option.id,
         label: option.translation,
-        ...(assetUrl !== undefined ? { assetUrl } : {}),
+        ...(asset ? { assetUrl: asset.url } : {}),
+        ...(asset?.size !== undefined ? { assetSize: asset.size } : {}),
       };
     });
 

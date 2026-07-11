@@ -16,10 +16,16 @@ describe('ITEM_MODELS registry', () => {
   });
 
   it('points at model files that exist on disk', () => {
-    for (const [itemId, url] of Object.entries(ITEM_MODELS)) {
-      const filePath = join(process.cwd(), 'public', url);
-      expect(existsSync(filePath), `${itemId} → ${url}`).toBe(true);
+    for (const [itemId, model] of Object.entries(ITEM_MODELS)) {
+      const filePath = join(process.cwd(), 'public', model.url);
+      expect(existsSync(filePath), `${itemId} → ${model.url}`).toBe(true);
     }
+  });
+
+  it('uses smaller display sizes for kids than for adults', () => {
+    expect(ITEM_MODELS['a1-boy']?.size ?? 1.7).toBeLessThan(
+      ITEM_MODELS['a1-man']?.size ?? 1.7,
+    );
   });
 
   it('covers a meaningful share of the A1 vocabulary', () => {

@@ -4,6 +4,8 @@ export interface ChoiceOption {
   /** Meaning shown/embodied by the option (translation or 3D model). */
   readonly label: string;
   readonly assetUrl?: string;
+  /** Display size in meters when shown as a 3D object. */
+  readonly assetSize?: number;
 }
 
 /**

@@ -50,11 +50,26 @@ Dispositivo in-game (una notebook/laptop) que al ingresar muestra:
 
 ## Epic 4 — Mapa estilo ciudad (GTA-like, salvando distancias)
 
-- Calles, veredas, manzanas; los edificios ya existen (City Kit tiene
-  `driveway/path`; falta pack de calles — Kenney "City Kit Roads").
+**Estado (2026-07-11):** pack de assets ya vendorizado
+(`public/assets/models/roads/`, 4 piezas: straight/bend/crossroad/end +
+`MODELS.roads` en `models.ts`) y el espaciado correcto entre piezas ya
+verificado (4 unidades de mundo, con `MODEL_SCALE.road = 5`). Se probó
+poner una tira de 4 piezas suelta en A1 y **no funcionó como diseño**: una
+calle aislada en medio de un campo abierto, sin conexión a casas ni
+veredas, no se lee como "ciudad" — se revirtió (no quedó en zones.ts).
+
+Falta el trabajo real de esta epic, que es más grande que "pegar piezas":
+- Diseñar una grilla de calles real y **reubicar las casas existentes**
+  para que queden alineadas a esa grilla (hoy están puestas orgánicamente).
+- Veredas conectando las manzanas (City Kit Suburban tiene piezas
+  `driveway/path` sin vendorizar todavía).
 - Minimapa o indicadores que **guíen al usuario** hacia la actividad
   recomendada (marcador sobre el NPC, flecha o path).
 - Más vida: autos estacionados, props urbanos.
+
+Recomendación: abordar con `spec-driven-development`/plan dedicado antes
+de tocar zones.ts, iterando con capturas reales (`playwright-cli`) en
+cada paso — no asumir posiciones a ciegas.
 
 ## Epic 5 — Actividades con umbral de completitud
 

@@ -30,6 +30,12 @@ export const MODELS = {
     taxi: '/assets/models/cars/taxi.glb',
     van: '/assets/models/cars/van.glb',
   },
+  roads: {
+    straight: '/assets/models/roads/road-straight.glb',
+    bend: '/assets/models/roads/road-bend.glb',
+    crossroad: '/assets/models/roads/road-crossroad.glb',
+    end: '/assets/models/roads/road-end.glb',
+  },
 } as const;
 
 /** Uniform scale per pack family (tuned against measured model sizes). */
@@ -38,4 +44,6 @@ export const MODEL_SCALE = {
   suburban: 5,
   commercial: 5,
   vehicle: 1.6,
+  // Same "City Kit" family and native tile size as suburban.
+  road: 5,
 } as const;

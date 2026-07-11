@@ -11,6 +11,9 @@ export const BALANCE = {
     maxReview: 20,
     maxNew: 10,
   },
+  /** Minimum correct/total ratio for an activity to count as mastered
+   * rather than merely attempted. */
+  completionThreshold: 0.7,
 } as const;
 
 /** XP awarded for one evaluated answer. */

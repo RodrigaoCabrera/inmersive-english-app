@@ -5,7 +5,8 @@ export type PlayerAction =
   | 'moveLeft'
   | 'moveRight'
   | 'interact'
-  | 'pause';
+  | 'pause'
+  | 'openMap';
 
 /**
  * Command pattern: discrete actions (interact, pause) are executed as

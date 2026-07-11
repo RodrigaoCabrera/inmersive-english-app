@@ -12,6 +12,7 @@ const DEFAULT_BINDINGS: ReadonlyMap<string, PlayerAction> = new Map([
   ['ArrowRight', 'moveRight'],
   ['KeyE', 'interact'],
   ['Escape', 'pause'],
+  ['KeyM', 'openMap'],
 ]);
 
 /**

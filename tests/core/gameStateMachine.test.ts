@@ -22,6 +22,7 @@ function setup(initial: GameStateName = 'menu'): {
   const machine = new GameStateMachine(
     {
       menu: state('menu'),
+      zoneMap: state('zoneMap'),
       exploring: state('exploring'),
       inActivity: state('inActivity'),
       paused: state('paused'),

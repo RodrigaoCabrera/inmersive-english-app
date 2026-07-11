@@ -22,6 +22,8 @@ async function debugInfo(page: Page): Promise<DebugInfo | null> {
 async function startGame(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: /jugar|play/i }).click();
+  // Zones are never locked: pick A1 from the zone picker to enter.
+  await page.getByRole('button', { name: /^A1/ }).click();
   await page.waitForFunction(
     () => (window as unknown as { __exploration?: unknown }).__exploration,
   );

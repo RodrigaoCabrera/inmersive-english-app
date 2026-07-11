@@ -18,8 +18,12 @@ import { InputManager } from './core/input/InputManager';
 import { RafScheduler } from './core/RafScheduler';
 import { GameStateMachine } from './core/states/GameStateMachine';
 import { EntityFactory } from './entities/EntityFactory';
-import { nextLevel, type CefrLevel } from './learning/items';
-import { completeLevel, isLevelComplete } from './learning/progression';
+import { CEFR_LEVELS, nextLevel, type CefrLevel } from './learning/items';
+import {
+  completeLevel,
+  isLevelComplete,
+  recommendedLevel,
+} from './learning/progression';
 import { SessionPlanner } from './learning/SessionPlanner';
 import { Sm2Strategy } from './learning/srs/Sm2Strategy';
 import { createIndexedDbRepositories } from './persistence/indexeddb/IndexedDbRepositories';
@@ -36,6 +40,7 @@ import { Hud } from './ui/overlays/Hud';
 import { MainMenu } from './ui/overlays/MainMenu';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
+import { ZoneMap, type ZoneSummary } from './ui/overlays/ZoneMap';
 
 /** Maps world entity ids to the activity they launch. */
 const ACTIVITY_BY_SOURCE: Record<string, { kind: string; id: string }> = {
@@ -99,6 +104,7 @@ async function bootstrap(): Promise<void> {
 
   // --- UI overlays -------------------------------------------------------
   const menu = new MainMenu();
+  const zoneMap = new ZoneMap();
   const pauseOverlay = new PauseOverlay();
   const resultsPanel = new ResultsPanel();
   const hud = new Hud();
@@ -146,6 +152,25 @@ async function bootstrap(): Promise<void> {
     }
   }
 
+  /** Zone summaries for the zone picker: progress per level, no locking. */
+  async function buildZoneSummaries(): Promise<ZoneSummary[]> {
+    const [progress, states] = await Promise.all([
+      repositories.progress.load(),
+      repositories.srs.loadAll(),
+    ]);
+    const recommended = recommendedLevel(progress.completedLevels);
+    return CEFR_LEVELS.map((level) => {
+      const items = levelItems(level);
+      return {
+        level,
+        built: Boolean(ZONE_BY_LEVEL[level]),
+        done: items.filter((item) => states.has(item.id)).length,
+        total: items.length,
+        recommended: level === recommended,
+      };
+    });
+  }
+
   // --- engine and scenes --------------------------------------------------
   const engine = GameEngine.initialize(new RafScheduler());
 
@@ -180,13 +205,26 @@ async function bootstrap(): Promise<void> {
         name: 'menu',
         onEnter: () =>
           menu.show(
-            () => machine.transitionTo('exploring'),
+            () => machine.transitionTo('zoneMap'),
             (language) => {
               void repositories.settings.save({ ...settings, language });
               hud.rerender();
             },
           ),
         onExit: () => menu.hide(),
+      },
+      zoneMap: {
+        name: 'zoneMap',
+        onEnter: () => {
+          void buildZoneSummaries().then((zones) => {
+            zoneMap.show(zones, (level) => {
+              void enterExploration(level).then(() =>
+                machine.transitionTo('exploring'),
+              );
+            });
+          });
+        },
+        onExit: () => zoneMap.hide(),
       },
       exploring: { name: 'exploring' },
       inActivity: { name: 'inActivity' },
@@ -212,6 +250,14 @@ async function bootstrap(): Promise<void> {
         machine.transitionTo('paused');
       } else if (machine.current === 'paused') {
         machine.transitionTo('exploring');
+      }
+    },
+  });
+
+  InputManager.getInstance().setCommand('openMap', {
+    execute: () => {
+      if (machine.current === 'exploring') {
+        machine.transitionTo('zoneMap');
       }
     },
   });

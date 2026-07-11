@@ -1,7 +1,12 @@
 import type { EventBus } from '../EventBus';
 import type { GameEvents } from '../events';
 
-export type GameStateName = 'menu' | 'exploring' | 'inActivity' | 'paused';
+export type GameStateName =
+  | 'menu'
+  | 'zoneMap'
+  | 'exploring'
+  | 'inActivity'
+  | 'paused';
 
 /**
  * State pattern: each top-level game mode implements enter/exit behavior
@@ -15,8 +20,9 @@ export interface GameState {
 
 /** Which state changes are legal. Anything else is a programming error. */
 const VALID_TRANSITIONS: Record<GameStateName, readonly GameStateName[]> = {
-  menu: ['exploring'],
-  exploring: ['inActivity', 'paused', 'menu'],
+  menu: ['zoneMap', 'exploring'],
+  zoneMap: ['exploring'],
+  exploring: ['inActivity', 'paused', 'menu', 'zoneMap'],
   inActivity: ['exploring'],
   paused: ['exploring', 'menu'],
 };

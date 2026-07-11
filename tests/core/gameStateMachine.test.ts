@@ -27,6 +27,7 @@ function setup(initial: GameStateName = 'menu'): {
       exploring: state('exploring'),
       inActivity: state('inActivity'),
       paused: state('paused'),
+      notebook: state('notebook'),
     },
     initial,
     bus,

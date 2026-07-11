@@ -18,12 +18,14 @@ import { InputManager } from './core/input/InputManager';
 import { RafScheduler } from './core/RafScheduler';
 import { GameStateMachine } from './core/states/GameStateMachine';
 import { EntityFactory } from './entities/EntityFactory';
+import { computeAchievements } from './learning/achievements';
 import { CEFR_LEVELS, nextLevel, type CefrLevel } from './learning/items';
 import {
   completeLevel,
   isLevelComplete,
   recommendedLevel,
 } from './learning/progression';
+import { summarizeUnit } from './learning/roadmap';
 import { SessionPlanner } from './learning/SessionPlanner';
 import { Sm2Strategy } from './learning/srs/Sm2Strategy';
 import { createIndexedDbRepositories } from './persistence/indexeddb/IndexedDbRepositories';
@@ -38,6 +40,7 @@ import { A1_ZONE, A2_ZONE } from './scenes/zones/zones';
 import { i18n } from './ui/i18n/I18n';
 import { Hud } from './ui/overlays/Hud';
 import { MainMenu } from './ui/overlays/MainMenu';
+import { Notebook, type NotebookData } from './ui/overlays/Notebook';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
 import { Tutorial } from './ui/overlays/Tutorial';
@@ -107,6 +110,7 @@ async function bootstrap(): Promise<void> {
   const menu = new MainMenu();
   const zoneMap = new ZoneMap();
   const tutorial = new Tutorial();
+  const notebook = new Notebook();
   const pauseOverlay = new PauseOverlay();
   const resultsPanel = new ResultsPanel();
   const hud = new Hud();
@@ -173,6 +177,34 @@ async function bootstrap(): Promise<void> {
         recommended: level === recommended,
       };
     });
+  }
+
+  /** Player hub data: activities due, calendar, roadmap and achievements
+   * for the current zone. Derived entirely from existing repositories. */
+  async function buildNotebookData(): Promise<NotebookData | null> {
+    const group = content.levelGroups.get(currentLevel);
+    if (!group) {
+      return null;
+    }
+    const [progress, states] = await Promise.all([
+      repositories.progress.load(),
+      repositories.srs.loadAll(),
+    ]);
+    const now = Date.now();
+    const units = group
+      .getChildren()
+      .map((unit) => summarizeUnit(unit, states, now));
+    const plan = new SessionPlanner(group).plan(states, now, BALANCE.session);
+    const items = levelItems(currentLevel);
+    return {
+      pendingReview: plan.review.length,
+      newToday: plan.fresh.length,
+      studiedDone: items.filter((item) => states.has(item.id)).length,
+      studiedTotal: items.length,
+      units,
+      achievements: computeAchievements(progress, states, units),
+      recommendedZone: recommendedLevel(progress.completedLevels),
+    };
   }
 
   // --- engine and scenes --------------------------------------------------
@@ -259,6 +291,19 @@ async function bootstrap(): Promise<void> {
         onExit: () => tutorial.hide(),
       },
       exploring: { name: 'exploring' },
+      notebook: {
+        name: 'notebook',
+        onEnter: () => {
+          void buildNotebookData().then((data) => {
+            if (!data) {
+              machine.transitionTo('exploring');
+              return;
+            }
+            notebook.show(data, () => machine.transitionTo('exploring'));
+          });
+        },
+        onExit: () => notebook.hide(),
+      },
       inActivity: { name: 'inActivity' },
       paused: {
         name: 'paused',
@@ -290,6 +335,14 @@ async function bootstrap(): Promise<void> {
     execute: () => {
       if (machine.current === 'exploring') {
         machine.transitionTo('zoneMap');
+      }
+    },
+  });
+
+  InputManager.getInstance().setCommand('openNotebook', {
+    execute: () => {
+      if (machine.current === 'exploring') {
+        machine.transitionTo('notebook');
       }
     },
   });

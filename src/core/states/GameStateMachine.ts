@@ -7,7 +7,8 @@ export type GameStateName =
   | 'tutorial'
   | 'exploring'
   | 'inActivity'
-  | 'paused';
+  | 'paused'
+  | 'notebook';
 
 /**
  * State pattern: each top-level game mode implements enter/exit behavior
@@ -24,9 +25,10 @@ const VALID_TRANSITIONS: Record<GameStateName, readonly GameStateName[]> = {
   menu: ['zoneMap', 'exploring'],
   zoneMap: ['exploring', 'tutorial'],
   tutorial: ['exploring'],
-  exploring: ['inActivity', 'paused', 'menu', 'zoneMap'],
+  exploring: ['inActivity', 'paused', 'menu', 'zoneMap', 'notebook'],
   inActivity: ['exploring'],
   paused: ['exploring', 'menu'],
+  notebook: ['exploring'],
 };
 
 export class GameStateMachine {

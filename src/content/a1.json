@@ -1,0 +1,185 @@
+{
+  "level": "A1",
+  "title": "Level A1 — Beginner",
+  "units": [
+    {
+      "id": "a1-greetings",
+      "title": "Greetings and basics",
+      "items": [
+        { "id": "a1-hello", "type": "vocabulary", "english": "hello", "translation": "hola", "tags": ["greetings"] },
+        { "id": "a1-goodbye", "type": "vocabulary", "english": "goodbye", "translation": "adiós", "tags": ["greetings"] },
+        { "id": "a1-please", "type": "vocabulary", "english": "please", "translation": "por favor", "tags": ["greetings"] },
+        { "id": "a1-thank-you", "type": "phrase", "english": "thank you", "translation": "gracias", "tags": ["greetings"] },
+        { "id": "a1-yes", "type": "vocabulary", "english": "yes", "translation": "sí", "tags": ["greetings"] },
+        { "id": "a1-no", "type": "vocabulary", "english": "no", "translation": "no", "tags": ["greetings"] },
+        { "id": "a1-sorry", "type": "vocabulary", "english": "sorry", "translation": "perdón", "tags": ["greetings"] },
+        { "id": "a1-good-morning", "type": "phrase", "english": "good morning", "translation": "buenos días", "tags": ["greetings"] },
+        { "id": "a1-good-night", "type": "phrase", "english": "good night", "translation": "buenas noches", "tags": ["greetings"] },
+        { "id": "a1-how-are-you", "type": "phrase", "english": "how are you?", "translation": "¿cómo estás?", "tags": ["greetings"] },
+        { "id": "a1-my-name-is", "type": "phrase", "english": "my name is...", "translation": "mi nombre es...", "tags": ["greetings"] },
+        { "id": "a1-welcome", "type": "vocabulary", "english": "welcome", "translation": "bienvenido", "tags": ["greetings"] }
+      ]
+    },
+    {
+      "id": "a1-people",
+      "title": "People and family",
+      "items": [
+        { "id": "a1-man", "type": "vocabulary", "english": "man", "translation": "hombre", "tags": ["people"] },
+        { "id": "a1-woman", "type": "vocabulary", "english": "woman", "translation": "mujer", "tags": ["people"] },
+        { "id": "a1-boy", "type": "vocabulary", "english": "boy", "translation": "niño", "tags": ["people"] },
+        { "id": "a1-girl", "type": "vocabulary", "english": "girl", "translation": "niña", "tags": ["people"] },
+        { "id": "a1-mother", "type": "vocabulary", "english": "mother", "translation": "madre", "tags": ["people"] },
+        { "id": "a1-father", "type": "vocabulary", "english": "father", "translation": "padre", "tags": ["people"] },
+        { "id": "a1-brother", "type": "vocabulary", "english": "brother", "translation": "hermano", "tags": ["people"] },
+        { "id": "a1-sister", "type": "vocabulary", "english": "sister", "translation": "hermana", "tags": ["people"] },
+        { "id": "a1-friend", "type": "vocabulary", "english": "friend", "translation": "amigo", "tags": ["people"] },
+        { "id": "a1-baby", "type": "vocabulary", "english": "baby", "translation": "bebé", "tags": ["people"] },
+        { "id": "a1-family", "type": "vocabulary", "english": "family", "translation": "familia", "tags": ["people"] },
+        { "id": "a1-teacher", "type": "vocabulary", "english": "teacher", "translation": "maestro", "tags": ["people"] }
+      ]
+    },
+    {
+      "id": "a1-food",
+      "title": "Food and drink",
+      "items": [
+        { "id": "a1-apple", "type": "vocabulary", "english": "apple", "translation": "manzana", "tags": ["food"] },
+        { "id": "a1-bread", "type": "vocabulary", "english": "bread", "translation": "pan", "tags": ["food"] },
+        { "id": "a1-milk", "type": "vocabulary", "english": "milk", "translation": "leche", "tags": ["food"] },
+        { "id": "a1-water", "type": "vocabulary", "english": "water", "translation": "agua", "tags": ["food"] },
+        { "id": "a1-coffee", "type": "vocabulary", "english": "coffee", "translation": "café", "tags": ["food"] },
+        { "id": "a1-tea", "type": "vocabulary", "english": "tea", "translation": "té", "tags": ["food"] },
+        { "id": "a1-egg", "type": "vocabulary", "english": "egg", "translation": "huevo", "tags": ["food"] },
+        { "id": "a1-cheese", "type": "vocabulary", "english": "cheese", "translation": "queso", "tags": ["food"] },
+        { "id": "a1-rice", "type": "vocabulary", "english": "rice", "translation": "arroz", "tags": ["food"] },
+        { "id": "a1-chicken", "type": "vocabulary", "english": "chicken", "translation": "pollo", "tags": ["food"] },
+        { "id": "a1-fish", "type": "vocabulary", "english": "fish", "translation": "pescado", "tags": ["food"] },
+        { "id": "a1-juice", "type": "vocabulary", "english": "juice", "translation": "jugo", "tags": ["food"] },
+        { "id": "a1-sugar", "type": "vocabulary", "english": "sugar", "translation": "azúcar", "tags": ["food"] },
+        { "id": "a1-order-coffee", "type": "phrase", "english": "I'd like a coffee, please", "translation": "Quisiera un café, por favor", "tags": ["food", "situational"] }
+      ]
+    },
+    {
+      "id": "a1-animals",
+      "title": "Animals",
+      "items": [
+        { "id": "a1-dog", "type": "vocabulary", "english": "dog", "translation": "perro", "tags": ["animals"] },
+        { "id": "a1-cat", "type": "vocabulary", "english": "cat", "translation": "gato", "tags": ["animals"] },
+        { "id": "a1-bird", "type": "vocabulary", "english": "bird", "translation": "pájaro", "tags": ["animals"] },
+        { "id": "a1-horse", "type": "vocabulary", "english": "horse", "translation": "caballo", "tags": ["animals"] },
+        { "id": "a1-cow", "type": "vocabulary", "english": "cow", "translation": "vaca", "tags": ["animals"] },
+        { "id": "a1-pig", "type": "vocabulary", "english": "pig", "translation": "cerdo", "tags": ["animals"] },
+        { "id": "a1-sheep", "type": "vocabulary", "english": "sheep", "translation": "oveja", "tags": ["animals"] },
+        { "id": "a1-duck", "type": "vocabulary", "english": "duck", "translation": "pato", "tags": ["animals"] },
+        { "id": "a1-mouse", "type": "vocabulary", "english": "mouse", "translation": "ratón", "tags": ["animals"] },
+        { "id": "a1-rabbit", "type": "vocabulary", "english": "rabbit", "translation": "conejo", "tags": ["animals"] },
+        { "id": "a1-bear", "type": "vocabulary", "english": "bear", "translation": "oso", "tags": ["animals"] }
+      ]
+    },
+    {
+      "id": "a1-house",
+      "title": "House and objects",
+      "items": [
+        { "id": "a1-house", "type": "vocabulary", "english": "house", "translation": "casa", "tags": ["house"] },
+        { "id": "a1-door", "type": "vocabulary", "english": "door", "translation": "puerta", "tags": ["house"] },
+        { "id": "a1-window", "type": "vocabulary", "english": "window", "translation": "ventana", "tags": ["house"] },
+        { "id": "a1-table", "type": "vocabulary", "english": "table", "translation": "mesa", "tags": ["house"] },
+        { "id": "a1-chair", "type": "vocabulary", "english": "chair", "translation": "silla", "tags": ["house"] },
+        { "id": "a1-bed", "type": "vocabulary", "english": "bed", "translation": "cama", "tags": ["house"] },
+        { "id": "a1-key", "type": "vocabulary", "english": "key", "translation": "llave", "tags": ["house"] },
+        { "id": "a1-book", "type": "vocabulary", "english": "book", "translation": "libro", "tags": ["house"] },
+        { "id": "a1-phone", "type": "vocabulary", "english": "phone", "translation": "teléfono", "tags": ["house"] },
+        { "id": "a1-lamp", "type": "vocabulary", "english": "lamp", "translation": "lámpara", "tags": ["house"] },
+        { "id": "a1-cup", "type": "vocabulary", "english": "cup", "translation": "taza", "tags": ["house"] },
+        { "id": "a1-clock", "type": "vocabulary", "english": "clock", "translation": "reloj", "tags": ["house"] }
+      ]
+    },
+    {
+      "id": "a1-city",
+      "title": "City and transport",
+      "items": [
+        { "id": "a1-car", "type": "vocabulary", "english": "car", "translation": "auto", "tags": ["city"] },
+        { "id": "a1-bus", "type": "vocabulary", "english": "bus", "translation": "colectivo", "tags": ["city"] },
+        { "id": "a1-train", "type": "vocabulary", "english": "train", "translation": "tren", "tags": ["city"] },
+        { "id": "a1-street", "type": "vocabulary", "english": "street", "translation": "calle", "tags": ["city"] },
+        { "id": "a1-school", "type": "vocabulary", "english": "school", "translation": "escuela", "tags": ["city"] },
+        { "id": "a1-shop", "type": "vocabulary", "english": "shop", "translation": "tienda", "tags": ["city"] },
+        { "id": "a1-park", "type": "vocabulary", "english": "park", "translation": "parque", "tags": ["city"] },
+        { "id": "a1-hospital", "type": "vocabulary", "english": "hospital", "translation": "hospital", "tags": ["city"] },
+        { "id": "a1-bicycle", "type": "vocabulary", "english": "bicycle", "translation": "bicicleta", "tags": ["city"] },
+        { "id": "a1-taxi", "type": "vocabulary", "english": "taxi", "translation": "taxi", "tags": ["city"] },
+        { "id": "a1-airport", "type": "vocabulary", "english": "airport", "translation": "aeropuerto", "tags": ["city"] },
+        { "id": "a1-bridge", "type": "vocabulary", "english": "bridge", "translation": "puente", "tags": ["city"] }
+      ]
+    },
+    {
+      "id": "a1-colors",
+      "title": "Colors",
+      "items": [
+        { "id": "a1-red", "type": "vocabulary", "english": "red", "translation": "rojo", "tags": ["colors"] },
+        { "id": "a1-blue", "type": "vocabulary", "english": "blue", "translation": "azul", "tags": ["colors"] },
+        { "id": "a1-green", "type": "vocabulary", "english": "green", "translation": "verde", "tags": ["colors"] },
+        { "id": "a1-yellow", "type": "vocabulary", "english": "yellow", "translation": "amarillo", "tags": ["colors"] },
+        { "id": "a1-black", "type": "vocabulary", "english": "black", "translation": "negro", "tags": ["colors"] },
+        { "id": "a1-white", "type": "vocabulary", "english": "white", "translation": "blanco", "tags": ["colors"] },
+        { "id": "a1-orange", "type": "vocabulary", "english": "orange", "translation": "naranja", "tags": ["colors"] },
+        { "id": "a1-brown", "type": "vocabulary", "english": "brown", "translation": "marrón", "tags": ["colors"] },
+        { "id": "a1-pink", "type": "vocabulary", "english": "pink", "translation": "rosa", "tags": ["colors"] },
+        { "id": "a1-purple", "type": "vocabulary", "english": "purple", "translation": "violeta", "tags": ["colors"] }
+      ]
+    },
+    {
+      "id": "a1-body",
+      "title": "Body and clothes",
+      "items": [
+        { "id": "a1-head", "type": "vocabulary", "english": "head", "translation": "cabeza", "tags": ["body"] },
+        { "id": "a1-hand", "type": "vocabulary", "english": "hand", "translation": "mano", "tags": ["body"] },
+        { "id": "a1-foot", "type": "vocabulary", "english": "foot", "translation": "pie", "tags": ["body"] },
+        { "id": "a1-eye", "type": "vocabulary", "english": "eye", "translation": "ojo", "tags": ["body"] },
+        { "id": "a1-ear", "type": "vocabulary", "english": "ear", "translation": "oreja", "tags": ["body"] },
+        { "id": "a1-nose", "type": "vocabulary", "english": "nose", "translation": "nariz", "tags": ["body"] },
+        { "id": "a1-mouth", "type": "vocabulary", "english": "mouth", "translation": "boca", "tags": ["body"] },
+        { "id": "a1-hair", "type": "vocabulary", "english": "hair", "translation": "pelo", "tags": ["body"] },
+        { "id": "a1-shirt", "type": "vocabulary", "english": "shirt", "translation": "camisa", "tags": ["clothes"] },
+        { "id": "a1-shoes", "type": "vocabulary", "english": "shoes", "translation": "zapatos", "tags": ["clothes"] },
+        { "id": "a1-hat", "type": "vocabulary", "english": "hat", "translation": "sombrero", "tags": ["clothes"] },
+        { "id": "a1-dress", "type": "vocabulary", "english": "dress", "translation": "vestido", "tags": ["clothes"] }
+      ]
+    },
+    {
+      "id": "a1-actions",
+      "title": "Everyday actions",
+      "items": [
+        { "id": "a1-eat", "type": "vocabulary", "english": "eat", "translation": "comer", "tags": ["actions"] },
+        { "id": "a1-drink", "type": "vocabulary", "english": "drink", "translation": "beber", "tags": ["actions"] },
+        { "id": "a1-run", "type": "vocabulary", "english": "run", "translation": "correr", "tags": ["actions"] },
+        { "id": "a1-walk", "type": "vocabulary", "english": "walk", "translation": "caminar", "tags": ["actions"] },
+        { "id": "a1-sleep", "type": "vocabulary", "english": "sleep", "translation": "dormir", "tags": ["actions"] },
+        { "id": "a1-read", "type": "vocabulary", "english": "read", "translation": "leer", "tags": ["actions"] },
+        { "id": "a1-write", "type": "vocabulary", "english": "write", "translation": "escribir", "tags": ["actions"] },
+        { "id": "a1-speak", "type": "vocabulary", "english": "speak", "translation": "hablar", "tags": ["actions"] },
+        { "id": "a1-listen", "type": "vocabulary", "english": "listen", "translation": "escuchar", "tags": ["actions"] },
+        { "id": "a1-open", "type": "vocabulary", "english": "open", "translation": "abrir", "tags": ["actions"] },
+        { "id": "a1-close", "type": "vocabulary", "english": "close", "translation": "cerrar", "tags": ["actions"] },
+        { "id": "a1-buy", "type": "vocabulary", "english": "buy", "translation": "comprar", "tags": ["actions"] }
+      ]
+    },
+    {
+      "id": "a1-time",
+      "title": "Time and weather",
+      "items": [
+        { "id": "a1-day", "type": "vocabulary", "english": "day", "translation": "día", "tags": ["time"] },
+        { "id": "a1-night", "type": "vocabulary", "english": "night", "translation": "noche", "tags": ["time"] },
+        { "id": "a1-morning", "type": "vocabulary", "english": "morning", "translation": "mañana (parte del día)", "tags": ["time"] },
+        { "id": "a1-week", "type": "vocabulary", "english": "week", "translation": "semana", "tags": ["time"] },
+        { "id": "a1-sun", "type": "vocabulary", "english": "sun", "translation": "sol", "tags": ["weather"] },
+        { "id": "a1-rain", "type": "vocabulary", "english": "rain", "translation": "lluvia", "tags": ["weather"] },
+        { "id": "a1-snow", "type": "vocabulary", "english": "snow", "translation": "nieve", "tags": ["weather"] },
+        { "id": "a1-wind", "type": "vocabulary", "english": "wind", "translation": "viento", "tags": ["weather"] },
+        { "id": "a1-hot", "type": "vocabulary", "english": "hot", "translation": "caluroso", "tags": ["weather"] },
+        { "id": "a1-cold", "type": "vocabulary", "english": "cold", "translation": "frío", "tags": ["weather"] },
+        { "id": "a1-today", "type": "vocabulary", "english": "today", "translation": "hoy", "tags": ["time"] },
+        { "id": "a1-tomorrow", "type": "vocabulary", "english": "tomorrow", "translation": "mañana (día siguiente)", "tags": ["time"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "level": "A2",
+  "title": "Level A2 — Elementary (skeleton)",
+  "units": [
+    {
+      "id": "a2-travel",
+      "title": "Travel",
+      "items": [
+        { "id": "a2-passport", "type": "vocabulary", "english": "passport", "translation": "pasaporte", "tags": ["travel"] },
+        { "id": "a2-ticket", "type": "vocabulary", "english": "ticket", "translation": "boleto", "tags": ["travel"] },
+        { "id": "a2-hotel", "type": "vocabulary", "english": "hotel", "translation": "hotel", "tags": ["travel"] },
+        { "id": "a2-luggage", "type": "vocabulary", "english": "luggage", "translation": "equipaje", "tags": ["travel"] },
+        { "id": "a2-map", "type": "vocabulary", "english": "map", "translation": "mapa", "tags": ["travel"] },
+        { "id": "a2-trip", "type": "vocabulary", "english": "trip", "translation": "viaje", "tags": ["travel"] },
+        { "id": "a2-beach", "type": "vocabulary", "english": "beach", "translation": "playa", "tags": ["travel"] },
+        { "id": "a2-mountain", "type": "vocabulary", "english": "mountain", "translation": "montaña", "tags": ["travel"] }
+      ]
+    },
+    {
+      "id": "a2-shopping",
+      "title": "Shopping",
+      "items": [
+        { "id": "a2-money", "type": "vocabulary", "english": "money", "translation": "dinero", "tags": ["shopping"] },
+        { "id": "a2-price", "type": "vocabulary", "english": "price", "translation": "precio", "tags": ["shopping"] },
+        { "id": "a2-cheap", "type": "vocabulary", "english": "cheap", "translation": "barato", "tags": ["shopping"] },
+        { "id": "a2-expensive", "type": "vocabulary", "english": "expensive", "translation": "caro", "tags": ["shopping"] },
+        { "id": "a2-size", "type": "vocabulary", "english": "size", "translation": "talle", "tags": ["shopping"] },
+        { "id": "a2-gift", "type": "vocabulary", "english": "gift", "translation": "regalo", "tags": ["shopping"] },
+        { "id": "a2-market", "type": "vocabulary", "english": "market", "translation": "mercado", "tags": ["shopping"] },
+        { "id": "a2-wallet", "type": "vocabulary", "english": "wallet", "translation": "billetera", "tags": ["shopping"] }
+      ]
+    }
+  ]
+}

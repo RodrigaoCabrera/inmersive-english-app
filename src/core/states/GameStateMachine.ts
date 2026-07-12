@@ -29,7 +29,7 @@ const VALID_TRANSITIONS: Record<GameStateName, readonly GameStateName[]> = {
   tutorial: ['exploring'],
   exploring: ['inActivity', 'paused', 'landing', 'zoneMap', 'notebook'],
   inActivity: ['exploring'],
-  paused: ['exploring', 'landing'],
+  paused: ['exploring', 'landing', 'zoneMap'],
   notebook: ['exploring'],
 };
 

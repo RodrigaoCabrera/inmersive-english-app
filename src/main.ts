@@ -37,6 +37,8 @@ import { CoffeeShopScene } from './scenes/minigames/coffeeshop/CoffeeShopScene';
 import { RunnerScene } from './scenes/minigames/runner/RunnerScene';
 import { SceneManager } from './scenes/SceneManager';
 import type { ZoneDescriptor } from './scenes/zones/ZoneBuilder';
+import { ZONE_TOURS } from './scenes/tour/tours';
+import type { TourStop } from './scenes/tour/ZoneTour';
 import { A1_ZONE, A2_ZONE } from './scenes/zones/zones';
 import { i18n } from './ui/i18n/I18n';
 import { Landing, type LandingProfile } from './ui/landing/Landing';
@@ -45,8 +47,8 @@ import { Hud } from './ui/overlays/Hud';
 import { Notebook, type NotebookData } from './ui/overlays/Notebook';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
+import { TourOverlay } from './ui/overlays/TourOverlay';
 import { TravelOverlay } from './ui/overlays/TravelOverlay';
-import { Tutorial } from './ui/overlays/Tutorial';
 import { ZoneMap, type ZoneSummary } from './ui/overlays/ZoneMap';
 
 /** Maps world entity ids to the activity they launch. */
@@ -120,7 +122,7 @@ async function bootstrap(): Promise<void> {
     paceMinutesPerSession: settings.paceMinutesPerSession,
   });
   const zoneMap = new ZoneMap();
-  const tutorial = new Tutorial();
+  const tourOverlay = new TourOverlay();
   const notebook = new Notebook();
   const pauseOverlay = new PauseOverlay();
   const resultsPanel = new ResultsPanel();
@@ -258,7 +260,7 @@ async function bootstrap(): Promise<void> {
     await refreshHud();
   }
 
-  /** Enters the zone picked in the zone map, once any tutorial gate clears. */
+  /** Enters the picked zone; the first visit ever starts with a flyover. */
   async function enterSelectedZone(): Promise<void> {
     if (!pendingZone) {
       return;
@@ -266,7 +268,7 @@ async function bootstrap(): Promise<void> {
     const level = pendingZone;
     pendingZone = null;
     await enterExploration(level);
-    machine.transitionTo('exploring');
+    machine.transitionTo(hasSeenTutorial ? 'exploring' : 'tutorial');
   }
 
   // --- game state machine --------------------------------------------------
@@ -330,27 +332,50 @@ async function bootstrap(): Promise<void> {
           void buildZoneSummaries().then((zones) => {
             zoneMap.show(zones, (level) => {
               pendingZone = level;
-              if (hasSeenTutorial) {
-                void enterSelectedZone();
-              } else {
-                machine.transitionTo('tutorial');
-              }
+              void enterSelectedZone();
             });
           });
         },
         onExit: () => zoneMap.hide(),
       },
       tutorial: {
+        // First visit ever: aerial flyover over the zone's points of
+        // interest, ending with a "your turn" stop at the player.
         name: 'tutorial',
         onEnter: () => {
-          tutorial.show(() => {
-            hasSeenTutorial = true;
-            settings = { ...settings, hasSeenTutorial: true };
-            void repositories.settings.save(settings);
-            void enterSelectedZone();
-          });
+          const zone = ZONE_BY_LEVEL[currentLevel];
+          const exploration = currentExploration;
+          if (!zone || !exploration) {
+            machine.transitionTo('exploring');
+            return;
+          }
+          const stops: TourStop[] = [
+            ...(ZONE_TOURS[zone.id] ?? []),
+            {
+              focus: zone.spawn,
+              titleKey: 'tour.controlsTitle',
+              bodyKey: 'tour.controlsBody',
+            },
+          ];
+          exploration.startTour(
+            stops,
+            (stop, index) =>
+              tourOverlay.show(
+                i18n.t(stop.titleKey),
+                i18n.t(stop.bodyKey),
+                index,
+                stops.length,
+                () => exploration.skipTour(),
+              ),
+            () => {
+              hasSeenTutorial = true;
+              settings = { ...settings, hasSeenTutorial: true };
+              void repositories.settings.save(settings);
+              machine.transitionTo('exploring');
+            },
+          );
         },
-        onExit: () => tutorial.hide(),
+        onExit: () => tourOverlay.hide(),
       },
       exploring: { name: 'exploring' },
       notebook: {
@@ -371,7 +396,11 @@ async function bootstrap(): Promise<void> {
         name: 'paused',
         onEnter: () => {
           engine.pause();
-          pauseOverlay.show(() => machine.transitionTo('exploring'));
+          pauseOverlay.show(
+            () => machine.transitionTo('exploring'),
+            () => machine.transitionTo('zoneMap'),
+            () => machine.transitionTo('landing'),
+          );
         },
         onExit: () => {
           engine.resume();

@@ -24,6 +24,7 @@ import { ThirdPersonCamera } from '../entities/player/ThirdPersonCamera';
 import { CharacterAnimator } from './assets/CharacterAnimator';
 import { MODELS, MODEL_SCALE } from './assets/models';
 import type { GameScene } from './SceneManager';
+import { ZoneTour, type TourStop } from './tour/ZoneTour';
 import { ZoneBuilder, type ZoneDescriptor } from './zones/ZoneBuilder';
 
 /**
@@ -42,6 +43,7 @@ export class ExplorationScene implements GameScene {
   private readonly npcAnimators: CharacterAnimator[] = [];
   private readonly indicators: { entity: Entity; indicator: InteractionIndicator }[] =
     [];
+  private tour: ZoneTour | null = null;
 
   constructor(
     readonly id: string,
@@ -98,6 +100,17 @@ export class ExplorationScene implements GameScene {
   }
 
   update(deltaSeconds: number): void {
+    if (this.tour && !this.tour.finished) {
+      // Flyover owns the camera; the world keeps animating below.
+      this.tour.update(deltaSeconds);
+      for (const animator of this.npcAnimators) {
+        animator.update(deltaSeconds);
+      }
+      for (const { indicator } of this.indicators) {
+        indicator.update(deltaSeconds, false);
+      }
+      return;
+    }
     this.controller?.update(deltaSeconds);
     this.cameraRig?.update(deltaSeconds);
     this.interactions?.update();
@@ -116,6 +129,22 @@ export class ExplorationScene implements GameScene {
   /** Entity the player could interact with right now (for the UI hint). */
   get interactionTarget(): string | null {
     return this.interactions?.currentTarget?.id ?? null;
+  }
+
+  /** First-visit flyover: the camera tours the stops, then control returns. */
+  startTour(
+    stops: readonly TourStop[],
+    onStop: (stop: TourStop, index: number) => void,
+    onDone: () => void,
+  ): void {
+    this.tour = new ZoneTour(this.camera, stops, onStop, () => {
+      this.tour = null;
+      onDone();
+    });
+  }
+
+  skipTour(): void {
+    this.tour?.skip();
   }
 
   /** Swaps the gray-box avatar for the real character model. */

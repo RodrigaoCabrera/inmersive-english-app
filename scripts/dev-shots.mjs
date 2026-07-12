@@ -32,4 +32,11 @@ for (let i = 0; i < 18; i++) {
 }
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${outDir}/game-near-npc.png` });
+
+// Walk "backward" (S): the camera should orbit behind the player.
+await page.keyboard.down('s');
+await page.waitForTimeout(1800);
+await page.keyboard.up('s');
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${outDir}/game-walk-s.png` });
 await browser.close();

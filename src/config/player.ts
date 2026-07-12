@@ -4,8 +4,10 @@ export const PLAYER = {
   radius: 0.4, // collision capsule radius
   height: 1.8,
   camera: {
-    offset: { x: 0, y: 3.2, z: 6 }, // behind and above the player
+    distance: 6, // meters behind the player's facing direction
+    height: 3.2,
     lookAtHeight: 1.2,
     smoothing: 5, // higher = snappier follow
+    yawSmoothing: 3, // slower than position: cinematic swing on turns
   },
 } as const;

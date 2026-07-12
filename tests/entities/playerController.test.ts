@@ -75,7 +75,8 @@ describe('ThirdPersonCamera', () => {
     const target = new Object3D();
     const follow = new ThirdPersonCamera(camera, target);
 
-    expect(camera.position.z).toBeCloseTo(6);
+    // Target faces +Z at yaw 0, so the camera starts behind it on -Z.
+    expect(camera.position.z).toBeCloseTo(-6);
     expect(camera.position.y).toBeCloseTo(3.2);
 
     target.position.set(10, 0, 0);

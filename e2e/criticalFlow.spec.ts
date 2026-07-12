@@ -21,7 +21,28 @@ async function debugInfo(page: Page): Promise<DebugInfo | null> {
 
 async function startGame(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: /jugar|play/i }).click();
+
+  // First-ever visit: the landing offers character creation; a returning
+  // player (onboarding already completed) sees "keep playing" instead and
+  // skips straight to the zone picker.
+  const createCharacter = page
+    .getByRole('button', { name: /crear mi personaje|create my character/i })
+    .first();
+  if (await createCharacter.isVisible().catch(() => false)) {
+    await createCharacter.click();
+    // 4-step wizard: name+avatar, level, goal, pace. Defaults are enough
+    // to click through without filling anything in.
+    for (let step = 0; step < 3; step++) {
+      await page.getByRole('button', { name: /siguiente|next/i }).click();
+    }
+    await page.getByRole('button', { name: /a jugar|let's play/i }).click();
+  } else {
+    await page
+      .getByRole('button', { name: /continuar jugando|keep playing/i })
+      .first()
+      .click();
+  }
+
   // Zones are never locked: pick A1 from the zone picker to enter.
   await page.getByRole('button', { name: /^A1/ }).click();
   // First-ever visit only: dismiss the one-time tutorial.

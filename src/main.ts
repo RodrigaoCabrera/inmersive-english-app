@@ -8,6 +8,7 @@ import {
 import type { MinigameSummary } from './activities/Minigame';
 import { SpeechRecognitionAdapter } from './audio/SpeechRecognitionAdapter';
 import { TtsAdapter } from './audio/TtsAdapter';
+import { avatarById } from './config/avatars';
 import { BALANCE } from './config/balance';
 import { ITEM_MODELS } from './content/itemAssets';
 import { loadContent } from './content/loader';
@@ -38,8 +39,9 @@ import { SceneManager } from './scenes/SceneManager';
 import type { ZoneDescriptor } from './scenes/zones/ZoneBuilder';
 import { A1_ZONE, A2_ZONE } from './scenes/zones/zones';
 import { i18n } from './ui/i18n/I18n';
+import { Landing, type LandingProfile } from './ui/landing/Landing';
+import { Onboarding, type OnboardingProfile } from './ui/onboarding/Onboarding';
 import { Hud } from './ui/overlays/Hud';
-import { MainMenu } from './ui/overlays/MainMenu';
 import { Notebook, type NotebookData } from './ui/overlays/Notebook';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
@@ -82,7 +84,7 @@ async function bootstrap(): Promise<void> {
 
   const content = loadContent();
   const repositories = await createIndexedDbRepositories();
-  const settings = await repositories.settings.load();
+  let settings = await repositories.settings.load();
   i18n.setLanguage(settings.language === 'en' ? 'en' : 'es');
 
   const bus = new EventBus<GameEvents>();
@@ -107,7 +109,15 @@ async function bootstrap(): Promise<void> {
   );
 
   // --- UI overlays -------------------------------------------------------
-  const menu = new MainMenu();
+  const landing = new Landing(assets);
+  const onboarding = new Onboarding({
+    playerName: settings.playerName,
+    avatarId: settings.avatarId,
+    startLevel: settings.startLevel,
+    goal: settings.goal,
+    paceDaysPerWeek: settings.paceDaysPerWeek,
+    paceMinutesPerSession: settings.paceMinutesPerSession,
+  });
   const zoneMap = new ZoneMap();
   const tutorial = new Tutorial();
   const notebook = new Notebook();
@@ -116,6 +126,18 @@ async function bootstrap(): Promise<void> {
   const hud = new Hud();
   let hasSeenTutorial = settings.hasSeenTutorial;
   let pendingZone: CefrLevel | null = null;
+  let currentAvatarUrl = avatarById(settings.avatarId).modelUrl;
+
+  /** Landing hero data: name/XP/recommendation for a returning player. */
+  async function buildLandingProfile(): Promise<LandingProfile> {
+    const progress = await repositories.progress.load();
+    return {
+      playerName: settings.playerName,
+      xp: progress.xp,
+      recommendedZone: recommendedLevel(progress.completedLevels),
+      hasCompletedOnboarding: settings.hasCompletedOnboarding,
+    };
+  }
 
   // Transient hint messages survive the per-frame proximity hint updates.
   let hintLockUntil = 0;
@@ -224,6 +246,7 @@ async function bootstrap(): Promise<void> {
       entityFactory,
       bus,
       aspectRatio(),
+      currentAvatarUrl,
     );
     await sceneManager.switchTo(exploration);
     currentExploration = exploration;
@@ -248,17 +271,53 @@ async function bootstrap(): Promise<void> {
   // --- game state machine --------------------------------------------------
   const machine = new GameStateMachine(
     {
-      menu: {
-        name: 'menu',
-        onEnter: () =>
-          menu.show(
-            () => machine.transitionTo('zoneMap'),
-            (language) => {
-              void repositories.settings.save({ ...settings, language });
-              hud.rerender();
-            },
-          ),
-        onExit: () => menu.hide(),
+      landing: {
+        name: 'landing',
+        onEnter: () => {
+          void buildLandingProfile().then((profile) => {
+            landing.show(
+              profile,
+              () => {
+                machine.transitionTo(
+                  settings.hasCompletedOnboarding ? 'zoneMap' : 'onboarding',
+                );
+              },
+              () => machine.transitionTo('onboarding'),
+              (language) => {
+                settings = { ...settings, language };
+                void repositories.settings.save(settings);
+                hud.rerender();
+              },
+            );
+          });
+        },
+        onExit: () => landing.hide(),
+      },
+      onboarding: {
+        name: 'onboarding',
+        onEnter: () => {
+          const defaults: OnboardingProfile = {
+            playerName: settings.playerName,
+            avatarId: settings.avatarId,
+            startLevel: settings.startLevel,
+            goal: settings.goal,
+            paceDaysPerWeek: settings.paceDaysPerWeek,
+            paceMinutesPerSession: settings.paceMinutesPerSession,
+          };
+          onboarding.show(defaults, (profile) => {
+            settings = {
+              ...settings,
+              ...profile,
+              hasCompletedOnboarding: true,
+            };
+            void repositories.settings.save(settings);
+            currentAvatarUrl = avatarById(profile.avatarId).modelUrl;
+            void enterExploration(profile.startLevel).then(() => {
+              machine.transitionTo('zoneMap');
+            });
+          });
+        },
+        onExit: () => onboarding.hide(),
       },
       zoneMap: {
         name: 'zoneMap',
@@ -281,10 +340,8 @@ async function bootstrap(): Promise<void> {
         onEnter: () => {
           tutorial.show(() => {
             hasSeenTutorial = true;
-            void repositories.settings.save({
-              ...settings,
-              hasSeenTutorial: true,
-            });
+            settings = { ...settings, hasSeenTutorial: true };
+            void repositories.settings.save(settings);
             void enterSelectedZone();
           });
         },
@@ -317,7 +374,7 @@ async function bootstrap(): Promise<void> {
         },
       },
     },
-    'menu',
+    'landing',
     bus,
   );
 

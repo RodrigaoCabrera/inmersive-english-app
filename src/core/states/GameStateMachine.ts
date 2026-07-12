@@ -2,7 +2,8 @@ import type { EventBus } from '../EventBus';
 import type { GameEvents } from '../events';
 
 export type GameStateName =
-  | 'menu'
+  | 'landing'
+  | 'onboarding'
   | 'zoneMap'
   | 'tutorial'
   | 'exploring'
@@ -22,12 +23,13 @@ export interface GameState {
 
 /** Which state changes are legal. Anything else is a programming error. */
 const VALID_TRANSITIONS: Record<GameStateName, readonly GameStateName[]> = {
-  menu: ['zoneMap', 'exploring'],
+  landing: ['onboarding', 'zoneMap'],
+  onboarding: ['zoneMap', 'landing'],
   zoneMap: ['exploring', 'tutorial'],
   tutorial: ['exploring'],
-  exploring: ['inActivity', 'paused', 'menu', 'zoneMap', 'notebook'],
+  exploring: ['inActivity', 'paused', 'landing', 'zoneMap', 'notebook'],
   inActivity: ['exploring'],
-  paused: ['exploring', 'menu'],
+  paused: ['exploring', 'landing'],
   notebook: ['exploring'],
 };
 

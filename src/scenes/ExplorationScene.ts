@@ -45,6 +45,7 @@ export class ExplorationScene implements GameScene {
     private readonly factory: EntityFactory,
     private readonly bus: EventBus<GameEvents>,
     aspectRatio: number,
+    private readonly avatarUrl: string = MODELS.characters.player,
   ) {
     this.camera = new PerspectiveCamera(60, aspectRatio, 0.1, 200);
     this.scene.background = new Color(0x87b5d9);
@@ -101,7 +102,7 @@ export class ExplorationScene implements GameScene {
 
   /** Swaps the gray-box avatar for the real character model. */
   private async loadPlayerModel(): Promise<void> {
-    const model = await this.factory.assets.load(MODELS.characters.player);
+    const model = await this.factory.assets.load(this.avatarUrl);
     model.scale.setScalar(MODEL_SCALE.character);
     model.traverse((child) => {
       child.castShadow = true;

@@ -7,7 +7,7 @@ import {
   type GameStateName,
 } from '../../src/core/states/GameStateMachine';
 
-function setup(initial: GameStateName = 'menu'): {
+function setup(initial: GameStateName = 'landing'): {
   machine: GameStateMachine;
   bus: EventBus<GameEvents>;
   log: string[];
@@ -21,7 +21,8 @@ function setup(initial: GameStateName = 'menu'): {
   const bus = new EventBus<GameEvents>();
   const machine = new GameStateMachine(
     {
-      menu: state('menu'),
+      landing: state('landing'),
+      onboarding: state('onboarding'),
       zoneMap: state('zoneMap'),
       tutorial: state('tutorial'),
       exploring: state('exploring'),
@@ -38,39 +39,40 @@ function setup(initial: GameStateName = 'menu'): {
 describe('GameStateMachine', () => {
   it('enters the initial state', () => {
     const { machine, log } = setup();
-    expect(machine.current).toBe('menu');
-    expect(log).toEqual(['enter:menu']);
+    expect(machine.current).toBe('landing');
+    expect(log).toEqual(['enter:landing']);
   });
 
   it('runs exit and enter hooks in order on a valid transition', () => {
     const { machine, log } = setup();
-    machine.transitionTo('exploring');
-    expect(log).toEqual(['enter:menu', 'exit:menu', 'enter:exploring']);
-    expect(machine.current).toBe('exploring');
+    machine.transitionTo('zoneMap');
+    expect(log).toEqual(['enter:landing', 'exit:landing', 'enter:zoneMap']);
+    expect(machine.current).toBe('zoneMap');
   });
 
   it('supports the full gameplay cycle', () => {
     const { machine } = setup();
+    machine.transitionTo('zoneMap');
     machine.transitionTo('exploring');
     machine.transitionTo('inActivity');
     machine.transitionTo('exploring');
     machine.transitionTo('paused');
-    machine.transitionTo('menu');
-    expect(machine.current).toBe('menu');
+    machine.transitionTo('landing');
+    expect(machine.current).toBe('landing');
   });
 
   it('rejects invalid transitions without touching state', () => {
     const { machine, log } = setup();
     expect(() => machine.transitionTo('inActivity')).toThrow(
-      'Invalid state transition: menu → inActivity',
+      'Invalid state transition: landing → inActivity',
     );
-    expect(machine.current).toBe('menu');
-    expect(log).toEqual(['enter:menu']);
+    expect(machine.current).toBe('landing');
+    expect(log).toEqual(['enter:landing']);
   });
 
   it('exposes canTransitionTo for UI gating', () => {
-    const { machine } = setup('menu');
-    expect(machine.canTransitionTo('exploring')).toBe(true);
+    const { machine } = setup('landing');
+    expect(machine.canTransitionTo('zoneMap')).toBe(true);
     expect(machine.canTransitionTo('paused')).toBe(false);
   });
 
@@ -79,8 +81,8 @@ describe('GameStateMachine', () => {
     const listener = vi.fn();
     bus.on('state:changed', listener);
 
-    machine.transitionTo('exploring');
+    machine.transitionTo('zoneMap');
 
-    expect(listener).toHaveBeenCalledWith({ from: 'menu', to: 'exploring' });
+    expect(listener).toHaveBeenCalledWith({ from: 'landing', to: 'zoneMap' });
   });
 });

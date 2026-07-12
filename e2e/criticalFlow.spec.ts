@@ -8,6 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface DebugInfo {
   player: [number, number, number];
+  yaw: number;
   target: string | null;
 }
 
@@ -55,14 +56,18 @@ async function startGame(page: Page): Promise<void> {
   );
 }
 
-/** Greedy keyboard steering toward a target until it becomes interactable. */
+/**
+ * Tank-control steering toward a target: turn (A/D) until roughly facing
+ * it, then drive forward (W), until it becomes interactable. Forward is
+ * (sin yaw, cos yaw), so the desired heading is atan2(dx, dz).
+ */
 async function walkTo(
   page: Page,
   targetId: string,
   x: number,
   z: number,
 ): Promise<void> {
-  for (let step = 0; step < 150; step++) {
+  for (let step = 0; step < 260; step++) {
     const info = await debugInfo(page);
     if (!info) {
       break;
@@ -71,13 +76,19 @@ async function walkTo(
       return;
     }
     const [px, , pz] = info.player;
-    const dx = x - px;
-    const dz = z - pz;
-    const key =
-      Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'd' : 'a') : dz < 0 ? 'w' : 's';
-    await page.keyboard.down(key);
-    await page.waitForTimeout(150);
-    await page.keyboard.up(key);
+    const desired = Math.atan2(x - px, z - pz);
+    let diff = desired - info.yaw;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // shortest angle
+    if (Math.abs(diff) > 0.2) {
+      const key = diff > 0 ? 'a' : 'd'; // A increases yaw, D decreases
+      await page.keyboard.down(key);
+      await page.waitForTimeout(80);
+      await page.keyboard.up(key);
+    } else {
+      await page.keyboard.down('w');
+      await page.waitForTimeout(150);
+      await page.keyboard.up('w');
+    }
   }
   throw new Error(`Never reached interaction range of "${targetId}"`);
 }

@@ -9,9 +9,14 @@ export interface MovementInput {
 }
 
 /**
- * Third-person movement with axis-separated AABB collision: X and Z are
- * resolved independently so the player slides along walls instead of
- * sticking to them. The player faces its movement direction.
+ * Third-person tank controls: A/D turn the character in place (cumulative),
+ * W/S drive along its current facing — never a fixed world direction. This
+ * pairs with the follow camera (always behind the player), so "forward" is
+ * always where you are looking. Movement uses axis-separated AABB collision
+ * so the player slides along walls instead of sticking.
+ *
+ * Facing convention: characters face +Z at yaw 0, so the forward vector is
+ * (sin yaw, 0, cos yaw). Turning left (A) increases yaw; right (D) decreases.
  */
 export class PlayerController implements Updatable {
   private readonly candidate = new Vector3();
@@ -22,24 +27,30 @@ export class PlayerController implements Updatable {
     private readonly input: MovementInput,
     private readonly colliders: readonly Box3[],
     private readonly speed: number = PLAYER.walkSpeed,
+    private readonly turnSpeed: number = PLAYER.turnSpeed,
   ) {}
 
   update(deltaSeconds: number): void {
-    const directionX =
-      (this.input.isActive('moveRight') ? 1 : 0) -
-      (this.input.isActive('moveLeft') ? 1 : 0);
-    const directionZ =
-      (this.input.isActive('moveBackward') ? 1 : 0) -
-      (this.input.isActive('moveForward') ? 1 : 0);
+    const turn =
+      (this.input.isActive('moveLeft') ? 1 : 0) -
+      (this.input.isActive('moveRight') ? 1 : 0);
+    const drive =
+      (this.input.isActive('moveForward') ? 1 : 0) -
+      (this.input.isActive('moveBackward') ? 1 : 0);
 
-    this.moving = directionX !== 0 || directionZ !== 0;
-    if (!this.moving) {
+    if (turn !== 0) {
+      this.player.rotation.y += turn * this.turnSpeed * deltaSeconds;
+    }
+
+    // Turning in place still animates as walking, but only driving moves.
+    this.moving = drive !== 0 || turn !== 0;
+    if (drive === 0) {
       return;
     }
 
-    const length = Math.hypot(directionX, directionZ);
-    const stepX = (directionX / length) * this.speed * deltaSeconds;
-    const stepZ = (directionZ / length) * this.speed * deltaSeconds;
+    const yaw = this.player.rotation.y;
+    const stepX = Math.sin(yaw) * drive * this.speed * deltaSeconds;
+    const stepZ = Math.cos(yaw) * drive * this.speed * deltaSeconds;
 
     // Substep so a single move never exceeds half the player radius,
     // preventing tunneling through thin walls on large deltas.
@@ -56,12 +67,9 @@ export class PlayerController implements Updatable {
         position.z = this.candidate.z;
       }
     }
-
-    // Character models face +Z at rest, so no extra offset is needed.
-    this.player.rotation.y = Math.atan2(directionX, directionZ);
   }
 
-  /** True while the player has movement input (drives walk animation). */
+  /** True while the player is walking or turning (drives walk animation). */
   get isMoving(): boolean {
     return this.moving;
   }

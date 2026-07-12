@@ -10,17 +10,24 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const shot = (name) =>
   page.screenshot({ path: `${outDir}/${name}.jpg`, type: 'jpeg', quality: 82 });
 
+// Tank-control steering: turn toward the target (A/D), then drive (W).
 async function walkTo(targetId, x, z) {
-  for (let step = 0; step < 150; step++) {
+  for (let step = 0; step < 260; step++) {
     const info = await page.evaluate(() => window.__exploration?.debugInfo ?? null);
     if (!info || info.target === targetId) break;
     const [px, , pz] = info.player;
-    const dx = x - px;
-    const dz = z - pz;
-    const key = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'd' : 'a') : dz < 0 ? 'w' : 's';
-    await page.keyboard.down(key);
-    await page.waitForTimeout(140);
-    await page.keyboard.up(key);
+    let diff = Math.atan2(x - px, z - pz) - info.yaw;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    if (Math.abs(diff) > 0.2) {
+      const key = diff > 0 ? 'a' : 'd';
+      await page.keyboard.down(key);
+      await page.waitForTimeout(80);
+      await page.keyboard.up(key);
+    } else {
+      await page.keyboard.down('w');
+      await page.waitForTimeout(150);
+      await page.keyboard.up('w');
+    }
   }
 }
 

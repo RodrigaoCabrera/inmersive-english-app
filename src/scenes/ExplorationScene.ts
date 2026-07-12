@@ -66,6 +66,9 @@ export class ExplorationScene implements GameScene {
 
     this.scene.add(zone.root.object3d);
     this.player.position.copy(zone.spawn);
+    // Face into the zone (-Z), so "forward" (W) heads toward the town, not
+    // the wall behind the spawn. Tank controls drive along this facing.
+    this.player.rotation.y = Math.PI;
     this.scene.add(this.player);
     await this.loadPlayerModel();
 
@@ -173,13 +176,18 @@ export class ExplorationScene implements GameScene {
   }
 
   /** Dev-only introspection for debugging/E2E. */
-  get debugInfo(): { player: [number, number, number]; target: string | null } {
+  get debugInfo(): {
+    player: [number, number, number];
+    yaw: number;
+    target: string | null;
+  } {
     return {
       player: [
         this.player.position.x,
         this.player.position.y,
         this.player.position.z,
       ],
+      yaw: this.player.rotation.y,
       target: this.interactionTarget,
     };
   }

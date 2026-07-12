@@ -1,6 +1,7 @@
 /** Player movement and camera tuning. */
 export const PLAYER = {
   walkSpeed: 4, // meters per second
+  turnSpeed: 2.8, // radians per second (A/D rotate the character)
   radius: 0.4, // collision capsule radius
   height: 1.8,
   camera: {

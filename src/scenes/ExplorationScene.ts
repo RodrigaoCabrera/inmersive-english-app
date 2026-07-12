@@ -15,7 +15,9 @@ import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
 import { InputManager } from '../core/input/InputManager';
 import { PLAYER } from '../config/player';
+import type { Entity } from '../entities/Entity';
 import type { EntityFactory } from '../entities/EntityFactory';
+import { InteractionIndicator } from '../entities/InteractionIndicator';
 import { InteractionSystem } from '../entities/InteractionSystem';
 import { PlayerController } from '../entities/player/PlayerController';
 import { ThirdPersonCamera } from '../entities/player/ThirdPersonCamera';
@@ -38,6 +40,8 @@ export class ExplorationScene implements GameScene {
   private interactions: InteractionSystem | null = null;
   private playerAnimator: CharacterAnimator | null = null;
   private readonly npcAnimators: CharacterAnimator[] = [];
+  private readonly indicators: { entity: Entity; indicator: InteractionIndicator }[] =
+    [];
 
   constructor(
     readonly id: string,
@@ -81,6 +85,16 @@ export class ExplorationScene implements GameScene {
         this.npcAnimators.push(animator);
       }
     }
+
+    // Videogame affordance: ring + floating diamond over every interactable.
+    // Fixed heights per kind: Box3 on rigged models inflates with bind pose.
+    for (const entity of zone.interactables) {
+      const height = entity.kind === 'npc' ? 2.1 : 2.8;
+      const indicator = new InteractionIndicator(height);
+      indicator.object3d.position.copy(entity.object3d.position);
+      this.scene.add(indicator.object3d);
+      this.indicators.push({ entity, indicator });
+    }
   }
 
   update(deltaSeconds: number): void {
@@ -92,6 +106,10 @@ export class ExplorationScene implements GameScene {
     this.playerAnimator?.update(deltaSeconds);
     for (const animator of this.npcAnimators) {
       animator.update(deltaSeconds);
+    }
+    const target = this.interactions?.currentTarget ?? null;
+    for (const { entity, indicator } of this.indicators) {
+      indicator.update(deltaSeconds, entity === target);
     }
   }
 

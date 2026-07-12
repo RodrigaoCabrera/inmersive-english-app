@@ -11,6 +11,7 @@ import {
   PlaneGeometry,
   Scene,
   SphereGeometry,
+  type Object3D,
 } from 'three';
 import type { MinigameRequest } from '../../../activities/ActivityFactory';
 import type { Minigame, MinigameSummary } from '../../../activities/Minigame';
@@ -20,11 +21,19 @@ import { ScenarioFlow } from '../../../activities/situational/ScenarioFlow';
 import type { SpeechRecognitionAdapter } from '../../../audio/SpeechRecognitionAdapter';
 import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { i18n } from '../../../ui/i18n/I18n';
+import type { AssetLoader } from '../../assets/AssetLoader';
+import { fitModelToSize } from '../../assets/fitModel';
+import { MODELS } from '../../assets/models';
 
 export interface CoffeeShopDeps {
   readonly tts: TtsAdapter;
   readonly recognition: SpeechRecognitionAdapter;
+  /** When provided, the interior uses real furniture/character models. */
+  readonly assets?: AssetLoader;
 }
+
+const FURNITURE = '/assets/models/furniture';
+const FOOD = '/assets/models/food';
 
 /**
  * Situational activity presentation: coffee shop interior plus a dialog
@@ -55,8 +64,8 @@ export class CoffeeShopScene implements Minigame {
     this.activityId = request.activityId;
 
     this.camera = new PerspectiveCamera(55, request.aspectRatio, 0.1, 50);
-    this.camera.position.set(0, 1.7, 4.5);
-    this.camera.lookAt(0, 1.3, -1.5);
+    this.camera.position.set(0, 1.9, 4.5);
+    this.camera.lookAt(0, 1.35, -1.8);
     this.scene.background = new Color(0x2a2119);
   }
 
@@ -64,8 +73,8 @@ export class CoffeeShopScene implements Minigame {
     this.finishedCallback = callback;
   }
 
-  load(): Promise<void> {
-    this.buildInterior();
+  async load(): Promise<void> {
+    await this.buildInterior();
     this.overlay = document.createElement('div');
     this.overlay.id = 'coffeeshop-dialog';
     this.overlay.style.cssText = [
@@ -217,54 +226,125 @@ export class CoffeeShopScene implements Minigame {
     );
   }
 
-  private buildInterior(): void {
-    const ambient = new AmbientLight(0xffe6c4, 0.8);
-    const lamp = new DirectionalLight(0xffd9a0, 1.3);
+  private async buildInterior(): Promise<void> {
+    const ambient = new AmbientLight(0xffe6c4, 0.9);
+    const lamp = new DirectionalLight(0xffd9a0, 1.6);
     lamp.position.set(2, 4, 3);
     this.scene.add(ambient, lamp);
 
     const floor = new Mesh(
-      new PlaneGeometry(12, 12),
+      new PlaneGeometry(14, 14),
       new MeshStandardMaterial({ color: 0x6b4a32 }),
     );
     floor.rotation.x = -Math.PI / 2;
 
     const backWall = new Mesh(
-      new BoxGeometry(12, 4, 0.3),
+      new BoxGeometry(14, 4, 0.3),
       new MeshStandardMaterial({ color: 0x8a6a4d }),
     );
     backWall.position.set(0, 2, -4);
 
+    const sideWall = new Mesh(
+      new BoxGeometry(0.3, 4, 14),
+      new MeshStandardMaterial({ color: 0x7d5f44 }),
+    );
+    sideWall.position.set(-6, 2, 0);
+
+    const counterTop = new Mesh(
+      new BoxGeometry(5.2, 0.12, 1.15),
+      new MeshStandardMaterial({ color: 0x2e2015 }),
+    );
+    counterTop.position.set(0, 1.12, -1.5);
     const counter = new Mesh(
       new BoxGeometry(5, 1.1, 1),
       new MeshStandardMaterial({ color: 0x4a3320 }),
     );
     counter.position.set(0, 0.55, -1.5);
 
-    const machine = new Mesh(
-      new BoxGeometry(0.8, 0.7, 0.6),
-      new MeshStandardMaterial({ color: 0x777f8c }),
-    );
-    machine.position.set(1.6, 1.45, -1.5);
+    this.scene.add(floor, backWall, sideWall, counter, counterTop);
 
-    this.scene.add(floor, backWall, counter, machine, createBarista());
+    if (!this.deps.assets) {
+      this.scene.add(createBarista());
+      return;
+    }
+    await this.decorate(this.deps.assets);
+  }
+
+  /** Real Kenney models: Sam behind the counter plus café furniture. */
+  private async decorate(assets: AssetLoader): Promise<void> {
+    const place = async (
+      url: string,
+      size: number,
+      x: number,
+      y: number,
+      z: number,
+      rotationY = 0,
+    ): Promise<Object3D> => {
+      const model = await assets.load(url);
+      fitModelToSize(model, size);
+      model.position.set(x, y, z);
+      model.rotation.y = rotationY;
+      this.scene.add(model);
+      return model;
+    };
+
+    // Sam behind the counter. The rigged GLTF character renders reliably
+    // out in the world but collapses in this static interior (skinned-mesh
+    // quirk), so here she's a clean stylized figure that always shows —
+    // head and shoulders clearing the bar, facing the customer.
+    this.scene.add(createBarista());
+
+    // Counter service: espresso corner and something to eat.
+    await place(`${FOOD}/cup-coffee.glb`, 0.28, -0.7, 1.18, -1.45);
+    await place(`${FOOD}/cup-tea.glb`, 0.26, -0.2, 1.18, -1.55);
+    await place(`${FOOD}/sandwich.glb`, 0.45, 0.5, 1.18, -1.45);
+    await place(`${FURNITURE}/lampRoundTable.glb`, 0.7, 2.1, 1.18, -1.55);
+
+    // Back wall: fridge, window and a bookshelf feel.
+    await place(`${FURNITURE}/kitchenFridge.glb`, 2, -3.2, 0, -3.6);
+    await place(`${FURNITURE}/wallWindow.glb`, 3.2, 2.8, 0, -3.82);
+    await place(`${FURNITURE}/books.glb`, 0.8, -1.8, 1.15, -1.6);
+
+    // A guest table with chairs by the side wall, Sam's wheelchair parked
+    // alongside (the rig she uses out in the world).
+    await place(`${FURNITURE}/table.glb`, 1.6, -3.8, 0, 1.6);
+    await place(`${FURNITURE}/chair.glb`, 1.1, -2.8, 0, 1.6, -Math.PI / 2);
+    await place(MODELS.props.wheelchair, 1.4, -4.9, 0, 1.6, Math.PI / 3);
   }
 }
 
+/** Stylized barista behind the counter: body, apron, head and a cap. */
 function createBarista(): Group {
   const barista = new Group();
   const body = new Mesh(
-    new CapsuleGeometry(0.35, 0.9, 4, 12),
-    new MeshStandardMaterial({ color: 0x5a7d4a }),
+    new CapsuleGeometry(0.36, 0.95, 6, 16),
+    new MeshStandardMaterial({ color: 0x8a5a3c }),
   );
-  body.position.y = 0.8;
+  body.position.y = 0.85;
+  // Apron front panel.
+  const apron = new Mesh(
+    new BoxGeometry(0.62, 0.85, 0.12),
+    new MeshStandardMaterial({ color: 0x2f2016 }),
+  );
+  apron.position.set(0, 0.72, 0.32);
   const head = new Mesh(
-    new SphereGeometry(0.25, 16, 12),
-    new MeshStandardMaterial({ color: 0xf2cf9a }),
+    new SphereGeometry(0.27, 20, 16),
+    new MeshStandardMaterial({ color: 0x6b4a34 }),
   );
-  head.position.y = 1.65;
-  barista.add(body, head);
-  barista.position.set(0, 0, -2.6);
+  head.position.y = 1.7;
+  // Little cap so she reads as staff, not a customer.
+  const cap = new Mesh(
+    new CapsuleGeometry(0.28, 0.06, 4, 16),
+    new MeshStandardMaterial({ color: 0x8a2f2f }),
+  );
+  cap.position.y = 1.92;
+  cap.scale.y = 0.6;
+  barista.add(body, apron, head, cap);
+  barista.position.set(0.6, 0, -2.4);
+  barista.rotation.y = Math.PI / 16;
+  barista.traverse((child) => {
+    child.castShadow = true;
+  });
   return barista;
 }
 

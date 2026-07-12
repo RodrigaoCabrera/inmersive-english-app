@@ -108,7 +108,7 @@ async function bootstrap(): Promise<void> {
   );
   activityFactory.register(
     'situational',
-    (request) => new CoffeeShopScene(request, { tts, recognition }),
+    (request) => new CoffeeShopScene(request, { tts, recognition, assets }),
   );
 
   // --- UI overlays -------------------------------------------------------

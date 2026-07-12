@@ -70,7 +70,8 @@ await walkTo('barista', -6, -8);
 await page.waitForTimeout(500);
 await shot('cafe-npc'); // the café corner in the world (real models)
 await page.keyboard.press('e');
-await page.waitForTimeout(2500);
+await page.waitForSelector('#coffeeshop-dialog', { timeout: 15000 });
+await page.waitForTimeout(1200);
 await shot('coffee');
 
 await browser.close();

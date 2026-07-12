@@ -45,6 +45,7 @@ import { Hud } from './ui/overlays/Hud';
 import { Notebook, type NotebookData } from './ui/overlays/Notebook';
 import { PauseOverlay } from './ui/overlays/PauseOverlay';
 import { ResultsPanel } from './ui/overlays/ResultsPanel';
+import { TravelOverlay } from './ui/overlays/TravelOverlay';
 import { Tutorial } from './ui/overlays/Tutorial';
 import { ZoneMap, type ZoneSummary } from './ui/overlays/ZoneMap';
 
@@ -406,8 +407,13 @@ async function bootstrap(): Promise<void> {
 
   // --- portals ---------------------------------------------------------------
   // Zones are never locked; portals are free fast-travel between built zones.
+  // The fade + arrival message keep the trip from reading as a game reset.
+  const travelOverlay = new TravelOverlay();
   async function travelTo(destination: CefrLevel): Promise<void> {
+    await travelOverlay.show(i18n.t('travel.to', { zone: destination }));
     await enterExploration(destination);
+    travelOverlay.hide();
+    showHintMessage(i18n.t('travel.arrived', { zone: destination }));
   }
 
   // --- activities -----------------------------------------------------------

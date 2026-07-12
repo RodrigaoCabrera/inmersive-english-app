@@ -111,7 +111,7 @@ async function bootstrap(): Promise<void> {
 
   // --- UI overlays -------------------------------------------------------
   const landing = new Landing(assets);
-  const onboarding = new Onboarding({
+  const onboarding = new Onboarding(assets, {
     playerName: settings.playerName,
     avatarId: settings.avatarId,
     startLevel: settings.startLevel,
@@ -305,18 +305,22 @@ async function bootstrap(): Promise<void> {
             paceDaysPerWeek: settings.paceDaysPerWeek,
             paceMinutesPerSession: settings.paceMinutesPerSession,
           };
-          onboarding.show(defaults, (profile) => {
-            settings = {
-              ...settings,
-              ...profile,
-              hasCompletedOnboarding: true,
-            };
-            void repositories.settings.save(settings);
-            currentAvatarUrl = avatarById(profile.avatarId).modelUrl;
-            void enterExploration(profile.startLevel).then(() => {
-              machine.transitionTo('zoneMap');
-            });
-          });
+          onboarding.show(
+            defaults,
+            (profile) => {
+              settings = {
+                ...settings,
+                ...profile,
+                hasCompletedOnboarding: true,
+              };
+              void repositories.settings.save(settings);
+              currentAvatarUrl = avatarById(profile.avatarId).modelUrl;
+              void enterExploration(profile.startLevel).then(() => {
+                machine.transitionTo('zoneMap');
+              });
+            },
+            () => machine.transitionTo('landing'),
+          );
         },
         onExit: () => onboarding.hide(),
       },

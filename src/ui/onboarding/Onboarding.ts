@@ -1,12 +1,14 @@
 import type { AvatarOption } from '../../config/avatars';
-import { AVATARS } from '../../config/avatars';
+import { AVATARS, avatarById } from '../../config/avatars';
 import type { StudyGoal } from '../../config/settings';
 import type { CefrLevel } from '../../learning/items';
+import type { AssetLoader } from '../../scenes/assets/AssetLoader';
 import { i18n } from '../i18n/I18n';
 import type { TranslationKey } from '../i18n/dictionaries';
 import { actionButton } from '../overlays/dom';
 import { div } from '../landing/sections';
 import { ensureLandingStyles } from '../landing/styles';
+import { AvatarPreview } from './AvatarPreview';
 
 export interface OnboardingProfile {
   readonly playerName: string;
@@ -55,22 +57,34 @@ export class Onboarding {
   private root: HTMLElement | null = null;
   private step = 0;
   private draft: OnboardingProfile;
+  private preview: AvatarPreview | null = null;
   private onComplete: ((profile: OnboardingProfile) => void) | null = null;
+  private onCancel: (() => void) | null = null;
 
-  constructor(defaults: OnboardingProfile) {
+  constructor(
+    private readonly assets: AssetLoader,
+    defaults: OnboardingProfile,
+  ) {
     this.draft = defaults;
   }
 
-  show(defaults: OnboardingProfile, onComplete: (profile: OnboardingProfile) => void): void {
+  show(
+    defaults: OnboardingProfile,
+    onComplete: (profile: OnboardingProfile) => void,
+    onCancel: () => void,
+  ): void {
     this.draft = defaults;
     this.step = 0;
     this.onComplete = onComplete;
+    this.onCancel = onCancel;
     ensureLandingStyles();
     this.root ??= document.body.appendChild(div('ie-wizard'));
     this.render();
   }
 
   hide(): void {
+    this.preview?.dispose();
+    this.preview = null;
     this.root?.remove();
     this.root = null;
   }
@@ -80,6 +94,18 @@ export class Onboarding {
       return;
     }
     const panel = div('ie-wizard-panel');
+    panel.style.position = 'relative';
+
+    const close = document.createElement('button');
+    close.textContent = '✕';
+    close.title = i18n.t('onboarding.close');
+    close.setAttribute('aria-label', i18n.t('onboarding.close'));
+    close.style.cssText =
+      'position:absolute;top:0.9rem;right:0.9rem;background:none;border:none;' +
+      'color:#9fb6d4;font-size:1.2rem;cursor:pointer;padding:0.3rem 0.5rem';
+    close.addEventListener('click', () => this.onCancel?.());
+    panel.append(close);
+
     panel.append(
       div(
         'ie-wizard-step',
@@ -123,12 +149,18 @@ export class Onboarding {
 
     const avatarLabel = div('ie-field-label', i18n.t('onboarding.avatarLabel'));
     avatarLabel.style.marginTop = '1rem';
+
+    // Live preview of the currently selected character.
+    this.preview ??= new AvatarPreview(this.assets);
+    this.preview.start();
+    void this.preview.setAvatar(avatarById(this.draft.avatarId).modelUrl);
+
     const grid = div('ie-options');
     for (const avatar of AVATARS) {
       grid.append(this.avatarButton(avatar));
     }
 
-    wrap.append(nameLabel, input, avatarLabel, grid);
+    wrap.append(nameLabel, input, avatarLabel, this.preview.canvas, grid);
     return wrap;
   }
 

@@ -139,6 +139,7 @@ export const es = {
     'Sin cuentas ni suscripciones: tu progreso vive en tu navegador · Arte CC0 de Kenney',
   // --- onboarding ----------------------------------------------------------
   'onboarding.title': 'Creá tu personaje',
+  'onboarding.close': 'Volver al inicio',
   'onboarding.step': 'Paso {current} de {total}',
   'onboarding.back': '← Atrás',
   'onboarding.next': 'Siguiente →',
@@ -307,6 +308,7 @@ export const en: Record<TranslationKey, string> = {
     'No accounts, no subscriptions: your progress lives in your browser · CC0 art by Kenney',
   // --- onboarding ----------------------------------------------------------
   'onboarding.title': 'Create your character',
+  'onboarding.close': 'Back to home',
   'onboarding.step': 'Step {current} of {total}',
   'onboarding.back': '← Back',
   'onboarding.next': 'Next →',

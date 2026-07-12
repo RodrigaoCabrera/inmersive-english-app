@@ -27,6 +27,8 @@ import type { AssetLoader } from '../../assets/AssetLoader';
 import { CharacterAnimator } from '../../assets/CharacterAnimator';
 import { fitModelToSize } from '../../assets/fitModel';
 import { MODELS, MODEL_SCALE } from '../../assets/models';
+import { ModelSnapshot } from './ModelSnapshot';
+import { RunnerHud } from './RunnerHud';
 import { createTextSprite } from './TextSprite';
 
 /** Everything rendered for one gate; `base` gives result feedback. */
@@ -62,10 +64,12 @@ export class RunnerScene implements Minigame {
   private readonly car = createCar();
   private readonly gateVisuals = new Map<RunnerGate, GateVisual>();
   private readonly gateAnimators: CharacterAnimator[] = [];
-  private hud: HTMLDivElement | null = null;
-  private feedbackUntil = 0;
-  private feedbackText = '';
+  private readonly snapshots = new ModelSnapshot();
+  private hud: RunnerHud | null = null;
   private score = 0;
+  /** While in the future, the HUD keeps showing the last reveal. */
+  private revealUntil = 0;
+  private lastPromptItemId: string | null = null;
   private lastSpokenItemId: string | null = null;
   private finishedCallback: ((summary: MinigameSummary) => void) | null = null;
 
@@ -111,8 +115,8 @@ export class RunnerScene implements Minigame {
     this.logic.onOutcome((outcome) => this.handleOutcome(outcome));
     this.logic.onFinished(() => void this.handleFinished());
 
-    this.hud = createHud();
-    document.body.appendChild(this.hud);
+    this.hud = new RunnerHud();
+    document.body.appendChild(this.hud.root);
     return Promise.resolve();
   }
 
@@ -160,6 +164,7 @@ export class RunnerScene implements Minigame {
   dispose(): void {
     this.hud?.remove();
     this.hud = null;
+    this.snapshots.dispose();
   }
 
   private handleOutcome(outcome: WaveOutcome): void {
@@ -172,11 +177,28 @@ export class RunnerScene implements Minigame {
 
     if (outcome.evaluation.isCorrect) {
       this.score += 1;
-    } else {
-      this.feedbackText = outcome.evaluation.feedback ?? '';
-      this.feedbackUntil = performance.now() + 2500;
     }
     this.paintWaveResult(outcome);
+    void this.revealCorrectObject(outcome);
+  }
+
+  /** HUD reveal: the correct object's image, framed green/red by result. */
+  private async revealCorrectObject(outcome: WaveOutcome): Promise<void> {
+    const exercise = outcome.exercise;
+    const correct = exercise.options.find(
+      (option) => option.id === exercise.correctOptionId,
+    );
+    if (!correct || !this.hud) {
+      return;
+    }
+    let image: string | null = null;
+    if (correct.assetUrl && this.options.assets) {
+      const model = await this.options.assets.load(correct.assetUrl);
+      image = this.snapshots.snapshot(model);
+    }
+    // Hold the reveal before the next word replaces it (updateHud waits).
+    this.revealUntil = performance.now() + 2500;
+    this.hud.reveal(image, correct.label, outcome.evaluation.isCorrect);
   }
 
   /** Builds a gate: the real 3D object when available, a labeled box
@@ -232,13 +254,13 @@ export class RunnerScene implements Minigame {
 
   private async handleFinished(): Promise<void> {
     const summary = await this.request.session.finish(this.activityId);
-    if (this.hud) {
-      this.hud.textContent = i18n.t('runner.finish', {
+    this.hud?.showMessage(
+      i18n.t('runner.finish', {
         correct: summary.correct,
         total: summary.total,
         xp: summary.xpEarned,
-      });
-    }
+      }),
+    );
     setTimeout(() => this.finishedCallback?.(summary), 2000);
   }
 
@@ -246,21 +268,23 @@ export class RunnerScene implements Minigame {
     if (!this.hud || this.logic.finished) {
       return;
     }
-    if (performance.now() < this.feedbackUntil) {
-      this.hud.textContent = this.feedbackText;
+    this.hud.setScore(i18n.t('runner.score', { score: this.score }));
+
+    const exercise = this.logic.currentExercise;
+    if (
+      !exercise ||
+      exercise.itemId === this.lastPromptItemId ||
+      performance.now() < this.revealUntil
+    ) {
       return;
     }
-    const prompt = this.logic.currentExercise?.prompt ?? '';
-    if (!prompt) {
-      this.hud.textContent = '';
-      return;
-    }
-    this.hud.textContent = this.options.listening
-      ? i18n.t('runner.listening', { score: this.score })
-      : i18n.t('runner.prompt', {
-          prompt: prompt.toUpperCase(),
-          score: this.score,
-        });
+    // New wave became current: show its word, hide the object again.
+    this.lastPromptItemId = exercise.itemId;
+    this.hud.setPrompt(
+      this.options.listening ? i18n.t('runner.listening') : exercise.prompt,
+    );
+    this.hud.conceal();
+    this.hud.showMessage('');
   }
 }
 
@@ -302,20 +326,3 @@ function createFinishLine(finishZ: number): Mesh {
   return line;
 }
 
-function createHud(): HTMLDivElement {
-  const hud = document.createElement('div');
-  hud.id = 'runner-hud';
-  hud.style.cssText = [
-    'position: fixed',
-    'top: 2rem',
-    'left: 50%',
-    'transform: translateX(-50%)',
-    'color: #fff',
-    'font-family: system-ui, sans-serif',
-    'font-size: 1.6rem',
-    'font-weight: 700',
-    'text-shadow: 0 2px 6px rgb(0 0 0 / 80%)',
-    'pointer-events: none',
-  ].join(';');
-  return hud;
-}

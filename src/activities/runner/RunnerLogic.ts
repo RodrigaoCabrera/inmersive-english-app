@@ -19,12 +19,14 @@ export interface RunnerConfig {
   readonly finishMargin: number;
 }
 
+// Tuned for reading time: ~6s between waves so the player can read the
+// prompt, scan the three objects and steer without rushing.
 export const DEFAULT_RUNNER_CONFIG: RunnerConfig = {
-  speed: 8,
+  speed: 6,
   steerSpeed: 7,
   laneXs: [-3, 0, 3],
-  firstWaveZ: -20,
-  waveSpacing: 24,
+  firstWaveZ: -30,
+  waveSpacing: 36,
   stagger: 3,
   finishMargin: 12,
 };

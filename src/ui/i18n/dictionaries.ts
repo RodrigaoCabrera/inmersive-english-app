@@ -122,31 +122,19 @@ export const es = {
     'La ciudad crece con vos: cada nivel que dominás abre un barrio con situaciones más exigentes.',
   'landing.actTitle': 'Las actividades',
   'landing.actSubtitle':
-    'Tres formas de practicar, cada una entrena algo distinto.',
-  'landing.actRunnerTitle': '🚗 Runner de vocabulario',
-  'landing.actRunnerBody':
-    'Manejás por la ciudad y agarrás el objeto 3D que corresponde a la palabra. Solo palabras que podés ver y tocar.',
-  'landing.actListeningTitle': '🎧 Listening al volante',
-  'landing.actListeningBody':
-    'Escuchás la palabra en inglés y elegís el objeto correcto. Entrenás el oído sin darte cuenta.',
-  'landing.actDialogTitle': '☕ Diálogos situacionales',
-  'landing.actDialogBody':
-    'Pedís tu café hablando (o escribiendo) en inglés real. A mayor nivel, roles más exigentes: de cliente a mesero.',
-  'landing.actThreshold':
-    'Cada actividad se domina superando un umbral de aciertos. Repetirla no es un castigo: es práctica.',
-  'landing.progTitle': '¿Cómo avanzás y qué ganás?',
-  'landing.progXpTitle': '⭐ XP y niveles',
-  'landing.progXpBody':
-    'Cada actividad suma XP. Completás una zona cuando estudiaste todo su vocabulario, y eso desbloquea tu recomendación siguiente.',
-  'landing.progNotebookTitle': '📓 Tu cuaderno',
-  'landing.progNotebookBody':
-    'Dentro del juego tenés tu hub: actividades pendientes, calendario recomendado, roadmap de conceptos y logros.',
-  'landing.progSrsTitle': '🧠 Repaso inteligente',
-  'landing.progSrsBody':
-    'Repetición espaciada: el juego sabe qué palabra estás por olvidar y te la vuelve a cruzar justo a tiempo.',
-  'landing.progNoStreaksTitle': '🧘 Sin rachas',
-  'landing.progNoStreaksBody':
-    '¿Faltaste tres días? No perdés nada. Tu calendario se reacomoda y seguís donde estabas. Compromiso sin ansiedad.',
+    'Cada personaje de la ciudad te propone una forma distinta de practicar.',
+  'landing.tabRunner': '🚗 Al volante',
+  'landing.tabRunnerBody':
+    'Manejás y agarrás el objeto que corresponde a la palabra — o su versión de oído, donde la escuchás en vez de leerla. Al cruzar, el objeto correcto se revela en verde o rojo.',
+  'landing.tabDialog': '☕ Diálogos',
+  'landing.tabDialogBody':
+    'Situaciones reales con personajes: pedí tu café hablando o escribiendo en inglés. Sam te enseña primero y después te toma el pedido.',
+  'landing.tabNotebook': '📓 Tu cuaderno',
+  'landing.tabNotebookBody':
+    'Tu hub dentro del juego: qué repasar hoy, tu calendario recomendado, el roadmap de conceptos y tus logros.',
+  'landing.pill1': '⭐ Ganás XP y completás zonas',
+  'landing.pill2': '🧠 Repaso inteligente justo antes de que olvides',
+  'landing.pill3': '🧘 Sin rachas: si faltás, el calendario se reacomoda',
   'landing.finalTitle': '¿Listo para mudarte a la ciudad?',
   'landing.finalBody':
     'Creá tu personaje, elegí tu nivel y tu ritmo, y empezá a vivir en inglés. Toma dos minutos.',
@@ -305,31 +293,19 @@ export const en: Record<TranslationKey, string> = {
     'The city grows with you: each level you master opens a district with more demanding situations.',
   'landing.actTitle': 'The activities',
   'landing.actSubtitle':
-    'Three ways to practice, each one trains something different.',
-  'landing.actRunnerTitle': '🚗 Vocabulary runner',
-  'landing.actRunnerBody':
-    'Drive through the city and grab the 3D object matching the word. Only words you can see and touch.',
-  'landing.actListeningTitle': '🎧 Listening behind the wheel',
-  'landing.actListeningBody':
-    'Hear the word in English and pick the right object. Ear training without noticing.',
-  'landing.actDialogTitle': '☕ Situational dialogues',
-  'landing.actDialogBody':
-    'Order your coffee by speaking (or typing) in real English. Higher levels mean tougher roles: from customer to waiter.',
-  'landing.actThreshold':
-    'You master an activity by beating an accuracy threshold. Retrying is not a punishment: it is practice.',
-  'landing.progTitle': 'How do you advance and what do you earn?',
-  'landing.progXpTitle': '⭐ XP and levels',
-  'landing.progXpBody':
-    'Every activity earns XP. You complete a zone once you have studied all its vocabulary, unlocking your next recommendation.',
-  'landing.progNotebookTitle': '📓 Your notebook',
-  'landing.progNotebookBody':
-    'Inside the game you get your hub: pending activities, recommended calendar, concept roadmap and achievements.',
-  'landing.progSrsTitle': '🧠 Smart review',
-  'landing.progSrsBody':
-    'Spaced repetition: the game knows which word you are about to forget and crosses it back into your path just in time.',
-  'landing.progNoStreaksTitle': '🧘 No streaks',
-  'landing.progNoStreaksBody':
-    'Missed three days? You lose nothing. Your calendar readjusts and you pick up where you left off. Commitment without anxiety.',
+    'Each character in the city offers you a different way to practice.',
+  'landing.tabRunner': '🚗 Behind the wheel',
+  'landing.tabRunnerBody':
+    'Drive and grab the object matching the word — or the listening variant, where you hear it instead of reading it. Crossing reveals the correct object in green or red.',
+  'landing.tabDialog': '☕ Dialogues',
+  'landing.tabDialogBody':
+    'Real situations with characters: order your coffee by speaking or typing in English. Sam teaches you first, then takes your order.',
+  'landing.tabNotebook': '📓 Your notebook',
+  'landing.tabNotebookBody':
+    'Your in-game hub: what to review today, your recommended calendar, the concept roadmap and your achievements.',
+  'landing.pill1': '⭐ Earn XP and complete zones',
+  'landing.pill2': '🧠 Smart review right before you forget',
+  'landing.pill3': '🧘 No streaks: miss a day and the calendar readjusts',
   'landing.finalTitle': 'Ready to move into the city?',
   'landing.finalBody':
     'Create your character, pick your level and your pace, and start living in English. It takes two minutes.',

@@ -6,7 +6,7 @@ import { HeroDiorama } from './HeroDiorama';
 import {
   buildActivities,
   buildHowItWorks,
-  buildProgress,
+  buildPillars,
   buildZones,
   div,
 } from './sections';
@@ -151,7 +151,7 @@ export class Landing {
       buildHowItWorks(),
       buildZones(),
       buildActivities(),
-      buildProgress(),
+      buildPillars(),
       final,
       footer,
     );

@@ -181,6 +181,70 @@ const CSS = /* css */ `
   .ie-card-title { font-size: 1.12rem; font-weight: 700; margin: 0; }
   .ie-card-body { color: #b9c8dd; font-size: 0.97rem; margin: 0; }
   .ie-card-accent { border-color: rgb(255 184 92 / 35%); background: rgb(255 184 92 / 6%); }
+  .ie-media { padding: 0.9rem; gap: 0.45rem; }
+  .ie-media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid rgb(159 182 212 / 15%);
+  }
+  .ie-media .ie-card-title { padding: 0 0.4rem; }
+  .ie-media .ie-card-body { padding: 0 0.4rem 0.4rem; }
+  .ie-banner img {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: 18px;
+    border: 1px solid rgb(159 182 212 / 20%);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 40%);
+  }
+  .ie-chips { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 1.2rem; }
+  .ie-chip {
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(159 182 212 / 18%);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .ie-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.1rem; }
+  .ie-tab {
+    font: inherit;
+    font-weight: 700;
+    color: #9fb6d4;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(159 182 212 / 25%);
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    cursor: pointer;
+  }
+  .ie-tab[aria-selected='true'] {
+    color: #071120;
+    background: linear-gradient(135deg, #4f9dff, #2f7ae8);
+    border-color: transparent;
+  }
+  .ie-showcase { display: flex; flex-direction: column; gap: 0.9rem; }
+  .ie-showcase img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 18px;
+    border: 1px solid rgb(159 182 212 / 20%);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 40%);
+  }
+  .ie-showcase .ie-card-body { font-size: 1.05rem; max-width: 760px; }
+  .ie-pills { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
+  .ie-pill {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #e6eefc;
+    background: rgb(79 157 255 / 10%);
+    border: 1px solid rgb(79 157 255 / 35%);
+    border-radius: 999px;
+    padding: 0.7rem 1.4rem;
+  }
   .ie-note {
     margin-top: 1.4rem;
     color: #ffd9a3;

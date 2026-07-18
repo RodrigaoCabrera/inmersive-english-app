@@ -6,11 +6,11 @@ const outDir = process.argv[2] ?? '.';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 // Fresh profile: wipe IndexedDB so the landing shows the new-user CTA.
-await page.goto('http://localhost:4321');
+await page.goto('http://localhost:4321/play');
 await page.evaluate(() => indexedDB.deleteDatabase('immersive-english'));
 await page.reload();
 await page.waitForTimeout(1800);
-await page.getByRole('button', { name: /crear mi personaje|create my character/i }).first().click();
+await page.getByRole('button', { name: /siguiente|next/i }).first().waitFor();
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${outDir}/wizard-avatar.png` });
 // Pick another avatar and confirm the preview swaps.

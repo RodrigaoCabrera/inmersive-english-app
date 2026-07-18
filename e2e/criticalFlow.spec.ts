@@ -21,31 +21,31 @@ async function debugInfo(page: Page): Promise<DebugInfo | null> {
 }
 
 async function startGame(page: Page): Promise<void> {
+  // The landing is a static page; its CTA navigates to /play (label says
+  // "create my character" or, for a returning profile, "keep playing").
   await page.goto('/');
+  await page
+    .getByRole('link', {
+      name: /crear mi personaje|continuar jugando|create my character|keep playing/i,
+    })
+    .first()
+    .click();
 
-  // First-ever visit: the landing offers character creation; a returning
-  // player (onboarding already completed) sees "keep playing" instead and
-  // skips straight to the zone picker.
-  const createCharacter = page
-    .getByRole('button', { name: /crear mi personaje|create my character/i })
-    .first();
-  if (await createCharacter.isVisible().catch(() => false)) {
-    await createCharacter.click();
-    // 4-step wizard: name+avatar, level, goal, pace. Defaults are enough
-    // to click through without filling anything in.
+  // At /play: the first-ever visit opens the 4-step wizard automatically;
+  // a returning player lands straight on the zone picker.
+  const wizardNext = page.getByRole('button', { name: /siguiente|next/i });
+  const zoneA1 = page.getByRole('button', { name: /^A1/ });
+  await expect(wizardNext.or(zoneA1).first()).toBeVisible({ timeout: 20_000 });
+  if (await wizardNext.isVisible().catch(() => false)) {
+    // Defaults are enough to click through without filling anything in.
     for (let step = 0; step < 3; step++) {
-      await page.getByRole('button', { name: /siguiente|next/i }).click();
+      await wizardNext.click();
     }
     await page.getByRole('button', { name: /a jugar|let's play/i }).click();
-  } else {
-    await page
-      .getByRole('button', { name: /continuar jugando|keep playing/i })
-      .first()
-      .click();
   }
 
   // Zones are never locked: pick A1 from the zone picker to enter.
-  await page.getByRole('button', { name: /^A1/ }).click();
+  await zoneA1.click();
   // First-ever visit only: skip the aerial flyover tour.
   await page
     .getByRole('button', { name: /saltar recorrido|skip tour/i })
@@ -124,9 +124,10 @@ test('runner progress persists across page reloads', async ({ page }) => {
   await page.reload();
   await startGame(page);
   expect(await srsCount(page)).toBeGreaterThan(0);
-  await expect(
-    page.locator('div', { hasText: /Zona A1: [1-9]\d*\/119/ }).last(),
-  ).toBeVisible();
+  await expect(page.locator('.ie-hud')).toContainText('Zona A1');
+  await expect(page.locator('.ie-hud .ie-bar-label')).toHaveText(
+    /[1-9]\d*\/119/,
+  );
 });
 
 test('world exploration holds a playable frame rate', async ({ page }) => {

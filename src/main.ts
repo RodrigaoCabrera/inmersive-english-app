@@ -41,7 +41,7 @@ import { ZONE_TOURS } from './scenes/tour/tours';
 import type { TourStop } from './scenes/tour/ZoneTour';
 import { A1_ZONE, A2_ZONE } from './scenes/zones/zones';
 import { i18n } from './ui/i18n/I18n';
-import { Landing, type LandingProfile } from './ui/landing/Landing';
+import { ensureTheme } from './ui/kit/theme';
 import { Onboarding, type OnboardingProfile } from './ui/onboarding/Onboarding';
 import { Hud } from './ui/overlays/Hud';
 import { Notebook, type NotebookData } from './ui/overlays/Notebook';
@@ -70,6 +70,7 @@ const PORTAL_DESTINATIONS: Record<string, CefrLevel> = {
 };
 
 async function bootstrap(): Promise<void> {
+  ensureTheme();
   const container = document.getElementById('app');
   const hint = document.getElementById('hint');
   if (!container || !hint) {
@@ -88,6 +89,16 @@ async function bootstrap(): Promise<void> {
   const content = loadContent();
   const repositories = await createIndexedDbRepositories();
   let settings = await repositories.settings.load();
+
+  // The static landing links here with ?lang= (and ?edit=1 to redo the
+  // character wizard); the game honors and persists that choice.
+  const params = new URLSearchParams(window.location.search);
+  const langParam = params.get('lang');
+  if ((langParam === 'en' || langParam === 'es') && settings.language !== langParam) {
+    settings = { ...settings, language: langParam };
+    await repositories.settings.save(settings);
+  }
+  const forceOnboarding = params.get('edit') === '1';
   i18n.setLanguage(settings.language === 'en' ? 'en' : 'es');
 
   const bus = new EventBus<GameEvents>();
@@ -112,7 +123,6 @@ async function bootstrap(): Promise<void> {
   );
 
   // --- UI overlays -------------------------------------------------------
-  const landing = new Landing(assets);
   const onboarding = new Onboarding(assets, {
     playerName: settings.playerName,
     avatarId: settings.avatarId,
@@ -131,15 +141,24 @@ async function bootstrap(): Promise<void> {
   let pendingZone: CefrLevel | null = null;
   let currentAvatarUrl = avatarById(settings.avatarId).modelUrl;
 
-  /** Landing hero data: name/XP/recommendation for a returning player. */
-  async function buildLandingProfile(): Promise<LandingProfile> {
-    const progress = await repositories.progress.load();
-    return {
-      playerName: settings.playerName,
-      xp: progress.xp,
-      recommendedZone: recommendedLevel(progress.completedLevels),
-      hasCompletedOnboarding: settings.hasCompletedOnboarding,
-    };
+  /**
+   * Mirrors a tiny profile summary to localStorage so the static landing
+   * ('/') can personalize its hero without booting the game.
+   */
+  function syncProfileSummary(xp: number, completedLevels: readonly CefrLevel[]): void {
+    try {
+      localStorage.setItem(
+        'ie:profile',
+        JSON.stringify({
+          name: settings.playerName,
+          xp,
+          zone: recommendedLevel(completedLevels),
+          onboarded: settings.hasCompletedOnboarding,
+        }),
+      );
+    } catch {
+      // Landing personalization is best-effort only.
+    }
   }
 
   // Transient hint messages survive the per-frame proximity hint updates.
@@ -170,6 +189,7 @@ async function bootstrap(): Promise<void> {
       zoneDone,
       zoneTotal: items.length,
     });
+    syncProfileSummary(progress.xp, progress.completedLevels);
 
     // Level completion: every item studied at least once unlocks the next.
     if (
@@ -274,28 +294,10 @@ async function bootstrap(): Promise<void> {
   // --- game state machine --------------------------------------------------
   const machine = new GameStateMachine(
     {
-      landing: {
-        name: 'landing',
-        onEnter: () => {
-          void buildLandingProfile().then((profile) => {
-            landing.show(
-              profile,
-              () => {
-                machine.transitionTo(
-                  settings.hasCompletedOnboarding ? 'zoneMap' : 'onboarding',
-                );
-              },
-              () => machine.transitionTo('onboarding'),
-              (language) => {
-                settings = { ...settings, language };
-                void repositories.settings.save(settings);
-                hud.rerender();
-              },
-            );
-          });
-        },
-        onExit: () => landing.hide(),
-      },
+      // The marketing landing is a static page at '/'; this state is just
+      // the boot origin — right after construction the bootstrap routes to
+      // onboarding (first visit / ?edit=1) or the zone map.
+      landing: { name: 'landing' },
       onboarding: {
         name: 'onboarding',
         onEnter: () => {
@@ -321,7 +323,8 @@ async function bootstrap(): Promise<void> {
                 machine.transitionTo('zoneMap');
               });
             },
-            () => machine.transitionTo('landing'),
+            // Canceling character creation returns to the static home.
+            () => window.location.assign('/'),
           );
         },
         onExit: () => onboarding.hide(),
@@ -399,7 +402,8 @@ async function bootstrap(): Promise<void> {
           pauseOverlay.show(
             () => machine.transitionTo('exploring'),
             () => machine.transitionTo('zoneMap'),
-            () => machine.transitionTo('landing'),
+            // "Back to home" is a real navigation to the static landing.
+            () => window.location.assign('/'),
           );
         },
         onExit: () => {
@@ -410,6 +414,14 @@ async function bootstrap(): Promise<void> {
     },
     'landing',
     bus,
+  );
+
+  // Boot routing: the marketing landing already happened at '/', so go
+  // straight to character creation (first visit or ?edit=1) or the map.
+  machine.transitionTo(
+    settings.hasCompletedOnboarding && !forceOnboarding
+      ? 'zoneMap'
+      : 'onboarding',
   );
 
   InputManager.getInstance().setCommand('pause', {

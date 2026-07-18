@@ -1,0 +1,577 @@
+---
+/**
+ * Static landing — the public face of the product. Prerendered HTML/CSS
+ * with the shared design tokens; the only JS is a tiny inline island that
+ * personalizes the hero for returning players (reads a localStorage
+ * summary written by the game). The 3D game itself lives at /play.
+ */
+import '@fontsource-variable/baloo-2';
+import '@fontsource-variable/nunito';
+import '../../styles/tokens.css';
+import {
+  ArrowDown,
+  Brain,
+  Car,
+  Coffee,
+  Leaf,
+  NotebookPen,
+  Star,
+} from 'lucide-static';
+import { DICTIONARIES, type Language } from '../i18n/dictionaries';
+
+interface Props {
+  readonly lang: Language;
+}
+
+const { lang } = Astro.props;
+const t = DICTIONARIES[lang];
+const shots = '/assets/landing';
+const playHref = lang === 'en' ? '/play?lang=en' : '/play';
+const editHref = lang === 'en' ? '/play?lang=en&edit=1' : '/play?edit=1';
+const altHref = lang === 'en' ? '/' : '/en';
+const altLabel = lang === 'en' ? 'ES' : 'EN';
+
+const steps = [
+  { img: `${shots}/zone-a1-aerial.jpg`, title: t['landing.step1Title'], body: t['landing.step1Body'] },
+  { img: `${shots}/exploration-npc.jpg`, title: t['landing.step2Title'], body: t['landing.step2Body'] },
+  { img: `${shots}/runner.jpg`, title: t['landing.step3Title'], body: t['landing.step3Body'] },
+];
+
+const zones = [
+  { title: t['landing.zoneA1Name'], body: t['landing.zoneA1Desc'] },
+  { title: t['landing.zoneA2Name'], body: t['landing.zoneA2Desc'] },
+  { title: t['landing.zonesSoon'], body: t['landing.zonesSoonDesc'] },
+];
+
+const activities = [
+  { icon: Car, img: `${shots}/runner.jpg`, title: t['landing.tabRunner'], body: t['landing.tabRunnerBody'] },
+  { icon: Coffee, img: `${shots}/cafe-npc.jpg`, title: t['landing.tabDialog'], body: t['landing.tabDialogBody'] },
+  { icon: NotebookPen, img: `${shots}/notebook.jpg`, title: t['landing.tabNotebook'], body: t['landing.tabNotebookBody'] },
+];
+
+const pillars = [
+  { icon: Star, text: t['landing.pill1'] },
+  { icon: Brain, text: t['landing.pill2'] },
+  { icon: Leaf, text: t['landing.pill3'] },
+];
+
+const description = t['landing.tagline'];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Immersive English — {t['landing.badge']}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang="es" href="/" />
+    <link rel="alternate" hreflang="en" href="/en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Immersive English" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${shots}/zone-a1-aerial.jpg`} />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-scrim"></div>
+      <nav class="topnav">
+        <a class="btn btn-secondary" href={altHref}>{altLabel}</a>
+      </nav>
+      <div class="hero-content">
+        <p class="badge">{t['landing.badge']}</p>
+        <p class="welcome" data-welcome data-template={t['landing.welcomeBack']} hidden></p>
+        <h1>{t['landing.title']}</h1>
+        <p class="tagline">{t['landing.tagline']}</p>
+        <p
+          class="hero-stats"
+          data-stats
+          data-template={t['landing.heroStats']}
+          hidden
+        >
+        </p>
+        <div class="actions">
+          <a
+            class="btn btn-primary"
+            href={playHref}
+            data-cta
+            data-label-returning={t['landing.ctaReturning']}
+          >
+            {t['landing.ctaNew']}
+          </a>
+          <a class="btn btn-secondary" href="#how">
+            {t['landing.ctaSecondary']}
+            <span class="ic" set:html={ArrowDown} />
+          </a>
+        </div>
+        <a class="edit-link" href={editHref} data-edit hidden>
+          {t['landing.editProfile']}
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="how">
+        <h2>{t['landing.howTitle']}</h2>
+        <p class="subtitle">{t['landing.howSubtitle']}</p>
+        <div class="grid">
+          {
+            steps.map((step) => (
+              <article class="card media">
+                <img src={step.img} alt={step.title} loading="lazy" />
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="zones">
+        <h2>{t['landing.zonesTitle']}</h2>
+        <p class="subtitle">{t['landing.zonesSubtitle']}</p>
+        <div class="banner">
+          <img
+            src={`${shots}/zone-a1-aerial.jpg`}
+            alt={t['landing.zonesTitle']}
+            loading="lazy"
+          />
+        </div>
+        <div class="chips">
+          {
+            zones.map((zone) => (
+              <article class="chip-card">
+                <h3>{zone.title}</h3>
+                <p>{zone.body}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="activities">
+        <h2>{t['landing.actTitle']}</h2>
+        <p class="subtitle">{t['landing.actSubtitle']}</p>
+        <div class="showcase-list">
+          {
+            activities.map((activity) => (
+              <article class="showcase">
+                <img src={activity.img} alt={activity.title} loading="lazy" />
+                <div class="showcase-text">
+                  <h3>
+                    <span class="ic ic-title" set:html={activity.icon} />
+                    {activity.title}
+                  </h3>
+                  <p>{activity.body}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="progress">
+        <div class="facts">
+          {
+            pillars.map((pillar) => (
+              <p class="fact">
+                <span class="ic" set:html={pillar.icon} />
+                {pillar.text}
+              </p>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section final">
+        <h2>{t['landing.finalTitle']}</h2>
+        <p class="subtitle">{t['landing.finalBody']}</p>
+        <div class="actions">
+          <a
+            class="btn btn-primary"
+            href={playHref}
+            data-cta
+            data-label-returning={t['landing.ctaReturning']}
+          >
+            {t['landing.ctaNew']}
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>{t['landing.footer']}</footer>
+
+    <script>
+      // Progressive personalization: the game (at /play) keeps a tiny
+      // profile summary in localStorage; if present, greet the returning
+      // player and flip the CTA. Without it (or without JS) the generic
+      // hero is fully valid.
+      interface ProfileSummary {
+        readonly name: string;
+        readonly xp: number;
+        readonly zone: string;
+        readonly onboarded: boolean;
+      }
+      let summary: ProfileSummary | null = null;
+      try {
+        summary = JSON.parse(
+          localStorage.getItem('ie:profile') ?? 'null',
+        ) as ProfileSummary | null;
+      } catch {
+        summary = null;
+      }
+      if (summary?.onboarded) {
+        for (const cta of document.querySelectorAll<HTMLElement>('[data-cta]')) {
+          cta.textContent = cta.dataset.labelReturning ?? cta.textContent;
+        }
+        const welcome = document.querySelector<HTMLElement>('[data-welcome]');
+        if (welcome && summary.name) {
+          welcome.textContent = (welcome.dataset.template ?? '').replace(
+            '{name}',
+            summary.name,
+          );
+          welcome.hidden = false;
+        }
+        const stats = document.querySelector<HTMLElement>('[data-stats]');
+        if (stats) {
+          stats.textContent = (stats.dataset.template ?? '')
+            .replace('{xp}', String(summary.xp))
+            .replace('{zone}', summary.zone);
+          stats.hidden = false;
+        }
+        const edit = document.querySelector<HTMLElement>('[data-edit]');
+        if (edit) {
+          edit.hidden = false;
+        }
+      }
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--ie-cream);
+        color: var(--ie-ink);
+        font-family: var(--ie-font-body);
+        line-height: 1.55;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--ie-font-display);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      .ic :global(svg) {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2.25;
+        vertical-align: -3px;
+      }
+      .ic-title :global(svg) {
+        width: 22px;
+        height: 22px;
+        color: var(--ie-teal);
+      }
+
+      /* --- hero ---------------------------------------------------------- */
+      .hero {
+        position: relative;
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+        padding: 4rem clamp(1.5rem, 6vw, 6rem);
+        background:
+          url('/assets/landing/zone-a1-aerial.jpg') center / cover no-repeat,
+          var(--ie-cream);
+      }
+      .hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgb(247 241 227 / 97%) 0%,
+          rgb(247 241 227 / 86%) 38%,
+          rgb(247 241 227 / 20%) 74%,
+          rgb(247 241 227 / 5%) 100%
+        );
+        pointer-events: none;
+      }
+      .topnav {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.4rem;
+        z-index: 2;
+      }
+      .hero-content {
+        position: relative;
+        max-width: 580px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+      }
+      .badge {
+        margin: 0;
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ie-teal-deep);
+      }
+      h1 {
+        font-size: clamp(2.6rem, 6vw, 4.3rem);
+        line-height: 1.02;
+      }
+      .tagline {
+        margin: 0;
+        font-size: clamp(1.05rem, 2vw, 1.25rem);
+        font-weight: 600;
+        color: var(--ie-ink-soft);
+        max-width: 34rem;
+      }
+      .welcome {
+        margin: 0;
+        font-family: var(--ie-font-display);
+        font-size: 1.15rem;
+        color: var(--ie-orange-deep);
+      }
+      .hero-stats {
+        margin: 0;
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--ie-ink-soft);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 0.6rem;
+      }
+      .edit-link {
+        color: var(--ie-ink-soft);
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      /* --- buttons -------------------------------------------------------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-family: var(--ie-font-display);
+        font-weight: 600;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 0.62rem 1.5rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          transform 0.06s ease,
+          box-shadow 0.06s ease,
+          background 0.12s ease;
+      }
+      .btn:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .btn:focus-visible {
+        outline: 3px solid rgb(42 157 143 / 45%);
+        outline-offset: 2px;
+      }
+      .btn-primary {
+        background: var(--ie-orange);
+        color: #fff;
+        box-shadow: 0 3px 0 var(--ie-orange-deep);
+      }
+      .btn-primary:hover {
+        background: #f07e36;
+      }
+      .btn-secondary {
+        background: var(--ie-paper);
+        color: var(--ie-ink);
+        border-color: var(--ie-line-strong);
+        box-shadow: 0 3px 0 rgb(42 39 33 / 16%);
+      }
+      .btn-secondary:hover {
+        border-color: var(--ie-teal);
+      }
+
+      /* --- sections ------------------------------------------------------- */
+      .section {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: clamp(3rem, 8vh, 5.5rem) clamp(1.5rem, 5vw, 3rem);
+      }
+      h2 {
+        font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+        margin-bottom: 0.4rem;
+      }
+      .subtitle {
+        color: var(--ie-ink-soft);
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin: 0 0 2rem;
+        max-width: 720px;
+      }
+      .grid {
+        display: grid;
+        gap: 1.1rem;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+      .card {
+        background: var(--ie-paper);
+        border: 2px solid var(--ie-line-strong);
+        border-radius: 14px;
+        box-shadow: var(--ie-shadow-card);
+        padding: 1.4rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .card h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+      .card p {
+        color: var(--ie-ink-soft);
+        font-weight: 600;
+        font-size: 0.97rem;
+        margin: 0;
+      }
+      .media {
+        padding: 0.9rem;
+        gap: 0.45rem;
+      }
+      .media img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid var(--ie-line);
+      }
+      .media h3,
+      .media p {
+        padding: 0 0.4rem;
+      }
+      .banner img {
+        width: 100%;
+        aspect-ratio: 21 / 9;
+        object-fit: cover;
+        border-radius: 16px;
+        border: 2px solid var(--ie-line-strong);
+        box-shadow: 0 6px 0 rgb(42 39 33 / 10%);
+      }
+      .chips {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        margin-top: 1.2rem;
+      }
+      .chip-card {
+        background: var(--ie-paper);
+        border: 2px solid var(--ie-line);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+      }
+      .chip-card h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+      .chip-card p {
+        color: var(--ie-ink-soft);
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin: 0;
+      }
+
+      /* --- activities showcase -------------------------------------------- */
+      .showcase-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2.2rem;
+      }
+      .showcase {
+        display: grid;
+        gap: 1.4rem;
+        grid-template-columns: 3fr 2fr;
+        align-items: center;
+      }
+      .showcase:nth-child(even) img {
+        order: 2;
+      }
+      .showcase img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 2px solid var(--ie-line-strong);
+        box-shadow: 0 6px 0 rgb(42 39 33 / 10%);
+      }
+      .showcase h3 {
+        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 0.5rem;
+      }
+      .showcase p {
+        color: var(--ie-ink-soft);
+        font-weight: 600;
+        margin: 0;
+      }
+      @media (max-width: 760px) {
+        .showcase {
+          grid-template-columns: 1fr;
+        }
+        .showcase:nth-child(even) img {
+          order: 0;
+        }
+      }
+
+      /* --- pillars + final CTA --------------------------------------------- */
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2.4rem;
+        justify-content: center;
+      }
+      .fact {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      .fact .ic :global(svg) {
+        color: var(--ie-teal);
+      }
+      .final {
+        text-align: center;
+      }
+      .final .subtitle {
+        margin-inline: auto;
+      }
+      .final .actions {
+        justify-content: center;
+      }
+      footer {
+        text-align: center;
+        color: var(--ie-ink-soft);
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 2.5rem 1.5rem 3.5rem;
+      }
+    </style>
+  </body>
+</html>

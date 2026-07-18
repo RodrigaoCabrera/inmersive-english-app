@@ -1,4 +1,6 @@
-import { el } from './dom';
+import { el } from '../kit/components';
+import { icon } from '../kit/icons';
+import { ensureTheme } from '../kit/theme';
 
 const FADE_MS = 350;
 
@@ -9,17 +11,12 @@ const FADE_MS = 350;
 export class TravelOverlay {
   private root: HTMLElement | null = null;
 
-  /** Fades to black with a message; resolves once fully opaque. */
+  /** Fades to a dark curtain with a message; resolves once fully opaque. */
   async show(message: string): Promise<void> {
+    ensureTheme();
     this.root?.remove();
-    this.root = el(
-      'div',
-      'position:fixed;inset:0;z-index:20;display:flex;align-items:center;' +
-        'justify-content:center;background:#070c15;opacity:0;' +
-        `transition:opacity ${FADE_MS}ms ease;color:#f2f5fa;` +
-        'font-family:system-ui,sans-serif;font-size:1.4rem;font-weight:700',
-    );
-    this.root.textContent = message;
+    this.root = el('div', 'ie-travel');
+    this.root.append(icon('bus', 36), el('div', '', message));
     document.body.appendChild(this.root);
     // Next frame so the transition actually runs.
     await new Promise((resolve) => requestAnimationFrame(resolve));

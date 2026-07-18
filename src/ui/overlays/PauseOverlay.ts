@@ -1,5 +1,5 @@
 import { i18n } from '../i18n/I18n';
-import { actionButton, el, PANEL_CSS } from './dom';
+import { button, panel, panelTitle, scrim } from '../kit/components';
 
 /** Pause menu: resume, back to the zone map, or back to the landing. */
 export class PauseOverlay {
@@ -7,22 +7,23 @@ export class PauseOverlay {
 
   show(onResume: () => void, onZoneMap: () => void, onHome: () => void): void {
     this.hide();
-    this.root = document.body.appendChild(el('div', PANEL_CSS));
+    this.root = document.body.appendChild(scrim());
 
-    const zoneMap = actionButton(i18n.t('pause.zoneMap'), onZoneMap);
-    const home = actionButton(i18n.t('pause.home'), onHome);
-    for (const secondary of [zoneMap, home]) {
-      secondary.style.background = 'transparent';
-      secondary.style.color = '#9fb6d4';
-      secondary.style.border = '1px solid #3a4a63';
-    }
-
-    this.root.append(
-      el('div', 'font-size:2.2rem;font-weight:800', i18n.t('pause.title')),
-      actionButton(i18n.t('pause.resume'), onResume),
-      zoneMap,
-      home,
+    const card = panel();
+    card.style.width = 'min(22rem, 100%)';
+    card.append(
+      panelTitle('gamepad', i18n.t('pause.title')),
+      button(i18n.t('pause.resume'), onResume),
+      button(i18n.t('pause.zoneMap'), onZoneMap, {
+        variant: 'secondary',
+        icon: 'map',
+      }),
+      button(i18n.t('pause.home'), onHome, {
+        variant: 'secondary',
+        icon: 'home',
+      }),
     );
+    this.root.append(card);
   }
 
   hide(): void {

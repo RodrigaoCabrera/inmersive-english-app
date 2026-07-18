@@ -21,6 +21,9 @@ import { ScenarioFlow } from '../../../activities/situational/ScenarioFlow';
 import type { SpeechRecognitionAdapter } from '../../../audio/SpeechRecognitionAdapter';
 import type { TtsAdapter } from '../../../audio/TtsAdapter';
 import { i18n } from '../../../ui/i18n/I18n';
+import { button as kitButton, el } from '../../../ui/kit/components';
+import { icon } from '../../../ui/kit/icons';
+import { ensureTheme } from '../../../ui/kit/theme';
 import type { AssetLoader } from '../../assets/AssetLoader';
 import { fitModelToSize } from '../../assets/fitModel';
 import { MODELS } from '../../assets/models';
@@ -75,21 +78,10 @@ export class CoffeeShopScene implements Minigame {
 
   async load(): Promise<void> {
     await this.buildInterior();
+    ensureTheme();
     this.overlay = document.createElement('div');
     this.overlay.id = 'coffeeshop-dialog';
-    this.overlay.style.cssText = [
-      'position: fixed',
-      'bottom: 2rem',
-      'left: 50%',
-      'transform: translateX(-50%)',
-      'width: min(40rem, 90vw)',
-      'background: rgb(20 16 12 / 92%)',
-      'color: #f5efe6',
-      'border-radius: 12px',
-      'padding: 1.2rem 1.5rem',
-      'font-family: system-ui, sans-serif',
-      'box-shadow: 0 8px 30px rgb(0 0 0 / 50%)',
-    ].join(';');
+    this.overlay.className = 'ie-dialog';
     document.body.appendChild(this.overlay);
     this.renderPhase();
     return Promise.resolve();
@@ -126,11 +118,19 @@ export class CoffeeShopScene implements Minigame {
       bigText(`“${line.english}”`),
       smallText(line.explanation),
       buttonRow([
-        button(i18n.t('coffee.listen'), () => this.deps.tts.speak(line.english)),
-        button(i18n.t('coffee.continue'), () => {
-          this.flow.advanceTutorial();
-          this.renderPhase();
-        }),
+        kitButton(
+          i18n.t('coffee.listen'),
+          () => this.deps.tts.speak(line.english),
+          { variant: 'secondary', icon: 'volume' },
+        ),
+        kitButton(
+          i18n.t('coffee.continue'),
+          () => {
+            this.flow.advanceTutorial();
+            this.renderPhase();
+          },
+          { icon: 'arrowRight', iconAfter: true },
+        ),
       ]),
     );
     this.deps.tts.speak(line.english);
@@ -143,11 +143,10 @@ export class CoffeeShopScene implements Minigame {
     const input = document.createElement('input');
     input.type = 'text';
     input.placeholder = i18n.t('coffee.placeholder');
-    input.style.cssText =
-      'width:100%;padding:0.6rem;border-radius:8px;border:none;font-size:1rem;margin:0.6rem 0;box-sizing:border-box';
+    input.className = 'ie-input';
+    input.style.margin = '0.6rem 0 0.2rem';
 
-    const feedbackNode = smallText(this.flow.lastFeedback ?? '');
-    feedbackNode.style.color = '#ff9f8a';
+    const feedbackNode = el('div', 'ie-dialog-error', this.flow.lastFeedback ?? '');
 
     const submit = (): void => {
       if (input.value.trim().length === 0) {
@@ -169,30 +168,41 @@ export class CoffeeShopScene implements Minigame {
       }
     });
 
-    const controls = [button(i18n.t('coffee.send'), submit)];
+    const controls: HTMLElement[] = [
+      kitButton(i18n.t('coffee.send'), submit, { icon: 'send' }),
+    ];
+    let voiceNote: HTMLElement | null = null;
     if (this.deps.recognition.isSupported) {
-      const mic = button(i18n.t('coffee.speak'), () => {
-        mic.disabled = true;
-        mic.textContent = i18n.t('coffee.listening');
-        this.deps.recognition
-          .listen()
-          .then((heard) => {
-            input.value = heard.transcript;
-            submit();
-          })
-          .catch(() => {
-            feedbackNode.textContent = i18n.t('coffee.notHeard');
-          })
-          .finally(() => {
-            mic.disabled = false;
-            mic.textContent = i18n.t('coffee.speak');
-          });
-      });
+      const setMicLabel = (mic: HTMLButtonElement, label: string): void => {
+        mic.replaceChildren(icon('mic'), document.createTextNode(label));
+      };
+      const mic = kitButton(
+        i18n.t('coffee.speak'),
+        () => {
+          mic.disabled = true;
+          setMicLabel(mic, i18n.t('coffee.listening'));
+          this.deps.recognition
+            .listen()
+            .then((heard) => {
+              input.value = heard.transcript;
+              submit();
+            })
+            .catch(() => {
+              feedbackNode.textContent = i18n.t('coffee.notHeard');
+            })
+            .finally(() => {
+              mic.disabled = false;
+              setMicLabel(mic, i18n.t('coffee.speak'));
+            });
+        },
+        { variant: 'secondary', icon: 'mic' },
+      );
       controls.push(mic);
     } else {
-      feedbackNode.append(
-        document.createElement('br'),
-        i18n.t('coffee.noVoice'),
+      voiceNote = el('div', 'ie-dialog-note');
+      voiceNote.append(
+        icon('info', 15),
+        document.createTextNode(` ${i18n.t('coffee.noVoice')}`),
       );
     }
 
@@ -201,6 +211,7 @@ export class CoffeeShopScene implements Minigame {
       smallText(this.scenario.instruction),
       input,
       feedbackNode,
+      ...(voiceNote ? [voiceNote] : []),
       buttonRow(controls),
     );
     input.focus();
@@ -210,10 +221,15 @@ export class CoffeeShopScene implements Minigame {
     if (!this.overlay) {
       return;
     }
+    const praise = el('div', 'ie-row');
+    praise.append(
+      icon('check', 17),
+      document.createTextNode(i18n.t('coffee.wellDone')),
+    );
     this.overlay.replaceChildren(
-      title(`☕ ${this.scenario.npcName}`),
+      title(this.scenario.npcName),
       bigText(`“${this.scenario.successReply}”`),
-      smallText(i18n.t('coffee.wellDone')),
+      praise,
     );
     this.deps.tts.speak(this.scenario.successReply);
 
@@ -349,38 +365,21 @@ function createBarista(): Group {
 }
 
 function title(text: string): HTMLElement {
-  const node = document.createElement('div');
-  node.textContent = text;
-  node.style.cssText = 'font-weight:700;font-size:1.05rem;opacity:0.85;margin-bottom:0.4rem';
+  const node = el('div', 'ie-dialog-title');
+  node.append(icon('coffee', 16), document.createTextNode(text));
   return node;
 }
 
 function bigText(text: string): HTMLElement {
-  const node = document.createElement('div');
-  node.textContent = text;
-  node.style.cssText = 'font-size:1.5rem;font-weight:700;margin:0.4rem 0';
-  return node;
+  return el('div', 'ie-dialog-phrase', text);
 }
 
 function smallText(text: string): HTMLElement {
-  const node = document.createElement('div');
-  node.textContent = text;
-  node.style.cssText = 'font-size:0.95rem;opacity:0.9;margin:0.3rem 0';
-  return node;
-}
-
-function button(label: string, onClick: () => void): HTMLButtonElement {
-  const node = document.createElement('button');
-  node.textContent = label;
-  node.style.cssText =
-    'background:#c98a3d;border:none;color:#221709;font-weight:700;padding:0.55rem 1.1rem;border-radius:8px;cursor:pointer;font-size:0.95rem';
-  node.addEventListener('click', onClick);
-  return node;
+  return el('div', 'ie-dialog-note', text);
 }
 
 function buttonRow(buttons: readonly HTMLElement[]): HTMLElement {
-  const row = document.createElement('div');
-  row.style.cssText = 'display:flex;gap:0.6rem;margin-top:0.6rem';
+  const row = el('div', 'ie-dialog-row');
   row.append(...buttons);
   return row;
 }

@@ -3,7 +3,8 @@ import type { CefrLevel } from '../../learning/items';
 import type { UnitSummary } from '../../learning/roadmap';
 import { i18n } from '../i18n/I18n';
 import type { TranslationKey } from '../i18n/dictionaries';
-import { el, PANEL_CSS } from './dom';
+import { button, el, panel, panelTitle, row, scrim } from '../kit/components';
+import type { IconName } from '../kit/icons';
 
 export interface NotebookData {
   readonly pendingReview: number;
@@ -37,6 +38,12 @@ const STATUS_KEY: Record<UnitSummary['status'], TranslationKey> = {
   mastered: 'notebook.statusMastered',
 };
 
+const STATUS_ICON: Record<UnitSummary['status'], IconName> = {
+  notStarted: 'bookOpen',
+  inProgress: 'pen',
+  mastered: 'check',
+};
+
 /**
  * Player hub: activities due, review calendar, curriculum roadmap and
  * achievements — all derived from existing progress/SRS data, no new
@@ -52,7 +59,7 @@ export class Notebook {
     this.data = data;
     this.onClose = onClose;
     this.activeTab = 'activities';
-    this.root ??= document.body.appendChild(el('div', PANEL_CSS));
+    this.root ??= document.body.appendChild(scrim());
     this.render();
   }
 
@@ -65,55 +72,44 @@ export class Notebook {
     if (!this.root || !this.data) {
       return;
     }
-    const tabBar = el('div', 'display:flex;gap:0.5rem');
+    const tabBar = el('div', 'ie-tabbar');
     tabBar.append(...TABS.map((tab) => this.tabButton(tab)));
 
-    const closeButton = el(
-      'button',
-      'margin-top:1rem;background:transparent;color:#9fb6d4;' +
-        'border:1px solid #3a4a63;border-radius:8px;padding:0.5rem 1.4rem;' +
-        'cursor:pointer',
-      i18n.t('notebook.close'),
-    );
-    closeButton.addEventListener('click', () => this.onClose?.());
-
-    this.root.replaceChildren(
-      el('div', 'font-size:2rem;font-weight:800', i18n.t('notebook.title')),
+    const card = panel();
+    card.append(
+      panelTitle('notebook', i18n.t('notebook.title')),
       tabBar,
       this.tabContent(this.activeTab, this.data),
-      closeButton,
+      button(i18n.t('notebook.close'), () => this.onClose?.(), {
+        variant: 'secondary',
+      }),
     );
+    this.root.replaceChildren(card);
   }
 
   private tabButton(tab: Tab): HTMLElement {
-    const active = tab === this.activeTab;
-    const button = el(
-      'button',
-      'padding:0.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:700;' +
-        `background:${active ? '#4f9dff' : '#182234'};` +
-        `color:${active ? '#0b1523' : '#f2f5fa'};border:none`,
-      i18n.t(TAB_LABEL_KEY[tab]),
-    );
-    button.addEventListener('click', () => {
+    const node = el('button', 'ie-tab', i18n.t(TAB_LABEL_KEY[tab]));
+    node.setAttribute('type', 'button');
+    node.setAttribute('aria-selected', String(tab === this.activeTab));
+    node.addEventListener('click', () => {
       this.activeTab = tab;
       this.render();
     });
-    return button;
+    return node;
   }
 
   private tabContent(tab: Tab, data: NotebookData): HTMLElement {
-    const container = el(
-      'div',
-      'display:flex;flex-direction:column;gap:0.4rem;min-width:22rem;' +
-        'max-height:16rem;overflow-y:auto;padding:0.5rem 0',
-    );
+    const container = el('div', 'ie-list');
+    container.style.minHeight = '9rem';
     if (tab === 'activities') {
       container.append(
-        line(
+        row(
+          'refresh',
           i18n.t('notebook.pendingReview', { count: data.pendingReview }),
         ),
-        line(i18n.t('notebook.newToday', { count: data.newToday })),
-        line(
+        row('sparkles', i18n.t('notebook.newToday', { count: data.newToday })),
+        row(
+          'bookOpen',
           i18n.t('notebook.studied', {
             done: data.studiedDone,
             total: data.studiedTotal,
@@ -123,11 +119,12 @@ export class Notebook {
     } else if (tab === 'calendar') {
       const dueUnits = data.units.filter((unit) => unit.dueNow > 0);
       if (dueUnits.length === 0) {
-        container.append(line(i18n.t('notebook.noDueToday')));
+        container.append(row('check', i18n.t('notebook.noDueToday')));
       } else {
         container.append(
           ...dueUnits.map((unit) =>
-            line(
+            row(
+              'calendar',
               i18n.t('notebook.dueToday', {
                 unit: unit.title,
                 count: unit.dueNow,
@@ -139,34 +136,33 @@ export class Notebook {
     } else if (tab === 'roadmap') {
       container.append(
         ...data.units.map((unit) =>
-          line(
+          row(
+            STATUS_ICON[unit.status],
             i18n.t('notebook.unitProgress', {
               unit: unit.title,
               status: i18n.t(STATUS_KEY[unit.status]),
               done: unit.done,
               total: unit.total,
             }),
+            { muted: unit.status === 'notStarted' },
           ),
         ),
-        line(
+        row(
+          'star',
           i18n.t('notebook.recommendedNext', { zone: data.recommendedZone }),
         ),
       );
     } else {
       container.append(
         ...data.achievements.map((achievement) =>
-          line(
-            `${achievement.unlocked ? '✅' : '🔒'} ${i18n.t(
-              `achievement.${achievement.id}` as TranslationKey,
-            )}`,
+          row(
+            achievement.unlocked ? 'trophy' : 'lock',
+            i18n.t(`achievement.${achievement.id}` as TranslationKey),
+            { muted: !achievement.unlocked },
           ),
         ),
       );
     }
     return container;
   }
-}
-
-function line(text: string): HTMLElement {
-  return el('div', 'font-size:1rem', text);
 }

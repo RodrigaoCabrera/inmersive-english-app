@@ -1,0 +1,30 @@
+/**
+ * Design tokens — the single source of the visual identity.
+ * Shared by the static Astro landing (HTML/CSS, zero JS) and the in-game
+ * UI kit (src/ui/kit/theme.ts). Warm "cozy indie" direction: cream panels,
+ * ink text, chunky pressable buttons, Baloo 2 display + Nunito body.
+ */
+:root {
+  --ie-cream: #F7F1E3;
+  --ie-cream-2: #EFE6D2;
+  --ie-paper: #FFFBF2;
+  --ie-ink: #2A2721;
+  --ie-ink-soft: #6B6353;
+  --ie-line: rgb(42 39 33 / 14%);
+  --ie-line-strong: rgb(42 39 33 / 24%);
+  --ie-orange: #E8722A;
+  --ie-orange-deep: #C05716;
+  --ie-teal: #2A9D8F;
+  --ie-teal-deep: #1F7A70;
+  --ie-gold: #E9C46A;
+  --ie-gold-deep: #B8892A;
+  --ie-green: #3E9B57;
+  --ie-green-deep: #2E7A43;
+  --ie-red: #C74A38;
+  --ie-scrim: rgb(32 26 16 / 55%);
+  --ie-night: #191410;
+  --ie-font-display: 'Baloo 2 Variable', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;
+  --ie-font-body: 'Nunito Variable', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --ie-shadow-panel: 0 8px 0 rgb(42 39 33 / 18%), 0 24px 60px rgb(20 15 8 / 35%);
+  --ie-shadow-card: 0 4px 0 rgb(42 39 33 / 10%);
+}

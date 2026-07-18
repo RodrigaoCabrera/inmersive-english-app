@@ -5,10 +5,14 @@ import type { CefrLevel } from '../../learning/items';
 import type { AssetLoader } from '../../scenes/assets/AssetLoader';
 import { i18n } from '../i18n/I18n';
 import type { TranslationKey } from '../i18n/dictionaries';
-import { actionButton } from '../overlays/dom';
-import { div } from '../landing/sections';
-import { ensureLandingStyles } from '../landing/styles';
+import { button, el } from '../kit/components';
+import { icon, type IconName } from '../kit/icons';
+import { ensureTheme } from '../kit/theme';
 import { AvatarPreview } from './AvatarPreview';
+
+function div(className: string, text = ''): HTMLElement {
+  return el('div', className, text);
+}
 
 export interface OnboardingProfile {
   readonly playerName: string;
@@ -34,13 +38,14 @@ const LEVEL_OPTIONS: readonly LevelOption[] = [
 interface GoalOption {
   readonly goal: StudyGoal;
   readonly labelKey: TranslationKey;
+  readonly icon: IconName;
 }
 
 const GOAL_OPTIONS: readonly GoalOption[] = [
-  { goal: 'travel', labelKey: 'onboarding.goalTravel' },
-  { goal: 'work', labelKey: 'onboarding.goalWork' },
-  { goal: 'exams', labelKey: 'onboarding.goalExams' },
-  { goal: 'conversation', labelKey: 'onboarding.goalConversation' },
+  { goal: 'travel', labelKey: 'onboarding.goalTravel', icon: 'plane' },
+  { goal: 'work', labelKey: 'onboarding.goalWork', icon: 'briefcase' },
+  { goal: 'exams', labelKey: 'onboarding.goalExams', icon: 'pen' },
+  { goal: 'conversation', labelKey: 'onboarding.goalConversation', icon: 'chat' },
 ];
 
 const PACE_DAY_CHOICES = [2, 3, 5, 7];
@@ -77,7 +82,7 @@ export class Onboarding {
     this.step = 0;
     this.onComplete = onComplete;
     this.onCancel = onCancel;
-    ensureLandingStyles();
+    ensureTheme();
     this.root ??= document.body.appendChild(div('ie-wizard'));
     this.render();
   }
@@ -97,12 +102,13 @@ export class Onboarding {
     panel.style.position = 'relative';
 
     const close = document.createElement('button');
-    close.textContent = '✕';
+    close.type = 'button';
+    close.append(icon('close', 20));
     close.title = i18n.t('onboarding.close');
     close.setAttribute('aria-label', i18n.t('onboarding.close'));
     close.style.cssText =
       'position:absolute;top:0.9rem;right:0.9rem;background:none;border:none;' +
-      'color:#9fb6d4;font-size:1.2rem;cursor:pointer;padding:0.3rem 0.5rem';
+      'color:inherit;cursor:pointer;padding:0.3rem 0.5rem;display:flex';
     close.addEventListener('click', () => this.onCancel?.());
     panel.append(close);
 
@@ -173,7 +179,9 @@ export class Onboarding {
       String(this.draft.avatarId === avatar.id),
     );
     const face = div('ie-avatar-face', avatar.name[0]);
-    face.style.background = avatar.id.startsWith('female') ? '#ffb85c' : '#4f9dff';
+    face.style.background = avatar.id.startsWith('female')
+      ? 'var(--ie-orange)'
+      : 'var(--ie-teal)';
     button.append(face, div('ie-option-title', avatar.name));
     button.addEventListener('click', () => {
       this.draft = { ...this.draft, avatarId: avatar.id };
@@ -218,7 +226,12 @@ export class Onboarding {
       button.className = 'ie-option';
       button.type = 'button';
       button.setAttribute('aria-pressed', String(this.draft.goal === option.goal));
-      button.append(div('ie-option-title', i18n.t(option.labelKey)));
+      const label = div('ie-option-title');
+      label.append(
+        icon(option.icon, 17),
+        document.createTextNode(i18n.t(option.labelKey)),
+      );
+      button.append(label);
       button.addEventListener('click', () => {
         this.draft = { ...this.draft, goal: option.goal };
         this.render();
@@ -285,30 +298,35 @@ export class Onboarding {
   private renderNav(): HTMLElement {
     const nav = div('ie-wizard-nav');
     if (this.step > 0) {
-      const back = actionButton(i18n.t('onboarding.back'), () => {
-        this.step -= 1;
-        this.render();
-      });
-      back.className = 'ie-btn ie-btn-ghost';
-      nav.append(back);
+      nav.append(
+        button(
+          i18n.t('onboarding.back'),
+          () => {
+            this.step -= 1;
+            this.render();
+          },
+          { variant: 'ghost' },
+        ),
+      );
     } else {
       nav.append(div(''));
     }
 
     const isLast = this.step === TOTAL_STEPS - 1;
-    const next = actionButton(
-      i18n.t(isLast ? 'onboarding.finish' : 'onboarding.next'),
-      () => {
-        if (isLast) {
-          this.onComplete?.(this.draft);
-          return;
-        }
-        this.step += 1;
-        this.render();
-      },
+    nav.append(
+      button(
+        i18n.t(isLast ? 'onboarding.finish' : 'onboarding.next'),
+        () => {
+          if (isLast) {
+            this.onComplete?.(this.draft);
+            return;
+          }
+          this.step += 1;
+          this.render();
+        },
+        isLast ? {} : { icon: 'arrowRight', iconAfter: true },
+      ),
     );
-    next.className = 'ie-btn ie-btn-primary';
-    nav.append(next);
     return nav;
   }
 }

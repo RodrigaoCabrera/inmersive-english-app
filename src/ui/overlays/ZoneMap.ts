@@ -1,6 +1,7 @@
 import type { CefrLevel } from '../../learning/items';
 import { i18n } from '../i18n/I18n';
-import { el, PANEL_CSS } from './dom';
+import { el, panel, panelTitle, progressBar, scrim } from '../kit/components';
+import { icon } from '../kit/icons';
 
 export interface ZoneSummary {
   readonly level: CefrLevel;
@@ -26,11 +27,14 @@ export class ZoneMap {
     onSelect: (level: CefrLevel) => void,
   ): void {
     this.onSelect = onSelect;
-    this.root ??= document.body.appendChild(el('div', PANEL_CSS));
-    this.root.replaceChildren(
-      el('div', 'font-size:2.2rem;font-weight:800', i18n.t('zoneMap.title')),
+    this.root ??= document.body.appendChild(scrim());
+
+    const card = panel();
+    card.append(
+      panelTitle('map', i18n.t('zoneMap.title')),
       ...zones.map((zone) => this.zoneRow(zone)),
     );
+    this.root.replaceChildren(card);
   }
 
   hide(): void {
@@ -39,38 +43,39 @@ export class ZoneMap {
   }
 
   private zoneRow(zone: ZoneSummary): HTMLButtonElement {
-    const label = zone.built
-      ? i18n.t('zoneMap.zone', {
-          zone: zone.level,
-          done: zone.done,
-          total: zone.total,
-        })
-      : i18n.t('zoneMap.zoneComingSoon', { zone: zone.level });
-    const row = el('button', zoneRowCss(zone), label) as HTMLButtonElement;
-    row.disabled = !zone.built;
-    if (zone.recommended) {
-      row.append(
+    const node = el('button', 'ie-zone') as HTMLButtonElement;
+    node.type = 'button';
+    node.disabled = !zone.built;
+
+    const meta = el('div', 'ie-zone-meta');
+    if (zone.built) {
+      const barRow = el('div', 'ie-bar-row');
+      barRow.append(
+        progressBar(zone.total > 0 ? zone.done / zone.total : 0).root,
         el(
           'span',
-          'margin-left:0.6rem;color:#ffd76e;font-size:0.85rem',
-          i18n.t('zoneMap.recommended'),
+          'ie-bar-label',
+          i18n.t('zoneMap.zone', { done: zone.done, total: zone.total }),
         ),
       );
+      meta.append(barRow);
+    } else {
+      meta.append(el('span', '', i18n.t('zoneMap.zoneComingSoon')));
+    }
+
+    node.append(el('span', 'ie-zone-level', zone.level), meta);
+
+    if (zone.recommended) {
+      const flag = el('span', 'ie-flag');
+      flag.append(
+        icon('star', 14),
+        document.createTextNode(i18n.t('zoneMap.recommended')),
+      );
+      node.append(flag);
     }
     if (zone.built) {
-      row.addEventListener('click', () => this.onSelect?.(zone.level));
+      node.addEventListener('click', () => this.onSelect?.(zone.level));
     }
-    return row;
+    return node;
   }
-}
-
-function zoneRowCss(zone: ZoneSummary): string {
-  return (
-    'display:flex;align-items:center;justify-content:center;width:18rem;' +
-    'padding:0.7rem 1.2rem;border-radius:10px;background:#182234;' +
-    'color:#f2f5fa;font-size:1.05rem;font-weight:600;' +
-    `cursor:${zone.built ? 'pointer' : 'default'};` +
-    `border:${zone.recommended ? '2px solid #ffd76e' : '1px solid #3a4a63'};` +
-    `opacity:${zone.built ? '1' : '0.5'}`
-  );
 }
